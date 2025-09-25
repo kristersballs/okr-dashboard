@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <isExposed>true</isExposed>
+    <lightningMessageFields>
+        <fieldName>scope</fieldName>
+        <description>Refresh trigger for OKR components</description>
+    </lightningMessageFields>
+    <masterLabel>OkrRefresh</masterLabel>
+</MessageChannel>

@@ -1,0 +1,30 @@
+:host { display: block; }
+
+/* divider above non-first sections */
+.okr-has-divider {
+  border-top: 1px solid var(--lwc-colorBorder, #dddbda);
+  padding-top: var(--lwc-spacingMedium, 1rem);
+  margin-top: var(--lwc-spacingMedium, 1rem);
+}
+
+/* drag handle */
+.okr-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  cursor: move;
+  user-select: none;
+  margin-bottom: .25rem;
+}
+
+/* drag hints */
+.okr-draggable.okr-drop-target.okr-drop-before {
+  outline: 2px solid var(--lwc-colorBorderBrand, #0176d3);
+  outline-offset: -2px;
+  box-shadow: inset 0 4px 0 0 var(--lwc-colorBorderBrand, #0176d3);
+}
+.okr-draggable.okr-drop-target.okr-drop-after {
+  outline: 2px solid var(--lwc-colorBorderBrand, #0176d3);
+  outline-offset: -2px;
+  box-shadow: inset 0 -4px 0 0 var(--lwc-colorBorderBrand, #0176d3);
+}

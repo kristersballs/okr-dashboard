@@ -1,0 +1,40 @@
+/* thin drop marker instead of a full slot */
+.drop-marker {
+  height: 8px;
+  border: 2px dashed var(--slds-color-border, #ddd);
+  border-left: 0; border-right: 0;
+  margin: 4px 0;
+  border-radius: 2px;
+}
+
+/* make the dragged ghost nearly solid, the original faint if ever visible */
+.kr-item.is-dragging { opacity: .95; }
+.kr-item.left-behind { opacity: .15; }
+
+/* collapse the original slot (no height, no padding/margins) */
+.kr-item.collapsed {
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+
+/* existing card styling */
+.okr-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--slds-color-border-strong, #c9c9c9);
+  box-shadow: var(--slds-surface-shadow-4, 0 4px 12px rgba(0,0,0,0.08));
+  min-height: 14rem;
+}
+:host { display: block; width: 100%; }
+.slds-card__body_inner { padding: 1rem; }
+
+/* drag cues */
+.kr-item.is-dragging { opacity: .6; }
+.kr-item.drop-placeholder {
+  border: 2px dashed var(--slds-color-border, #ddd);
+  background: rgba(0,0,0,.02);
+  border-radius: .25rem;
+}

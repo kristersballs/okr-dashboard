@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Key Result</label>
+    <pluralLabel>Key Results</pluralLabel>
+    <nameField>
+        <type>Text</type>
+        <label>Key Result Name</label>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+
+    <fields>
+        <fullName>Objective__c</fullName>
+        <label>Objective</label>
+        <referenceTo>Objective__c</referenceTo>
+        <relationshipLabel>Key Results</relationshipLabel>
+        <relationshipName>Key_Results</relationshipName>
+        <required>false</required>
+        <type>Lookup</type>
+    </fields>
+
+    <fields>
+        <fullName>Target_Type__c</fullName>
+        <description>What to measure</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Calls, Events, Opportunities, Contracts, Leads_Web, Surveys, Reviews, Google_Reviews, Case_Studies</inlineHelpText>
+        <label>Target Type</label>
+        <type>Picklist</type>
+        <valueSet>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value><fullName>Calls</fullName><default>false</default></value>
+                <value><fullName>Events</fullName><default>false</default></value>
+                <value><fullName>Opportunities</fullName><default>false</default></value>
+                <value><fullName>Contracts</fullName><default>false</default></value>
+                <value><fullName>Leads_Web</fullName><default>false</default></value>
+                <value><fullName>Surveys</fullName><default>false</default></value>
+                <value><fullName>Reviews</fullName><default>false</default></value>
+                <value><fullName>Google_Reviews</fullName><default>false</default></value>
+                <value><fullName>Case_Studies</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+
+    <fields>
+        <fullName>Target_Number__c</fullName>
+        <label>Target</label>
+        <precision>18</precision>
+        <scale>2</scale>
+        <type>Number</type>
+    </fields>
+
+    <fields>
+        <fullName>Current_Number__c</fullName>
+        <label>Achieved</label>
+        <precision>18</precision>
+        <scale>2</scale>
+        <type>Number</type>
+    </fields>
+
+    <fields>
+        <fullName>Unit__c</fullName>
+        <label>Unit</label>
+        <type>Picklist</type>
+        <valueSet>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value><fullName>Count</fullName><default>true</default></value>
+                <value><fullName>Amount</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+
+    <fields>
+        <fullName>Due_Date__c</fullName>
+        <label>Due Date</label>
+        <type>Date</type>
+    </fields>
+
+    <fields>
+        <fullName>Sequence__c</fullName>
+        <label>Order</label>
+        <precision>18</precision>
+        <scale>0</scale>
+        <type>Number</type>
+    </fields>
+
+    <!-- Optional type filters -->
+    <fields>
+        <fullName>Event_Type_Filter__c</fullName>
+        <label>Event Types to Count</label>
+        <type>MultiselectPicklist</type>
+        <visibleLines>5</visibleLines>
+        <valueSet>
+            <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Demo</fullName><default>false</default></value>
+            <value><fullName>Meeting</fullName><default>false</default></value>
+            <value><fullName>Webinar</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+        </fields>
+
+        <fields>
+        <fullName>Contract_Type_Filter__c</fullName>
+        <label>Contract Types to Count</label>
+        <type>MultiselectPicklist</type>
+        <visibleLines>5</visibleLines>
+        <valueSet>
+            <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>New</fullName><default>false</default></value>
+            <value><fullName>Renewal</fullName><default>false</default></value>
+            <value><fullName>Expansion</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+</CustomObject>

@@ -1,0 +1,58 @@
+<template>
+  <article class="slds-card okr-card">
+    <div class="slds-card__header slds-grid slds-grid_align-spread slds-p-horizontal_medium slds-p-vertical_small">
+      <div class="slds-media slds-media_center">
+        <div class="slds-media__body">
+          <h3 class="slds-text-heading_small slds-truncate okr-card__title" title={objective.name}>
+            <span class="slds-text-title_bold">{objective.name}</span>
+          </h3>
+          <div class="slds-border_bottom slds-m-top_xx-small"></div>
+        </div>
+      </div>
+
+      <!-- header actions -->
+      <div class="slds-card__header-actions">
+        <lightning-button-menu alternative-text="Add" menu-alignment="right" onselect={handleTypeAction}>
+          <lightning-menu-item value="NEW_KR" label="New key result…"></lightning-menu-item>
+          <lightning-menu-divider></lightning-menu-divider>
+          <template for:each={typeMenuItems} for:item="item">
+            <lightning-menu-item key={item.value} value={item.value} label={item.label}></lightning-menu-item>
+          </template>
+        </lightning-button-menu>
+      </div>
+    </div>
+
+    <div class="slds-card__body slds-card__body_inner">
+      <template if:true={objective.keyResults.length}>
+        <ul class="slds-has-dividers_around-space"
+            role="list"
+            data-obj-id={objective._id}
+            ondragover={handleKrDragOver}
+            ondragenter={handleKrDragOver}
+            ondrop={handleKrDrop}>
+          <template for:each={objective.keyResults} for:item="kr">
+            <li key={kr._key}
+                class="slds-item kr-item"
+                data-kr-id={kr._id}
+                draggable="true"
+                ondragstart={handleKrDragStart}
+                ondragend={handleKrDragEnd}>
+              <span class="slds-text-title_bold">{kr.name}</span>
+              <span class="slds-text-body_small slds-m-left_x-small">({kr.typeLabel})</span>
+              <template if:true={kr.target}>
+                <span class="slds-m-left_small">: {kr.achieved} / {kr.target}</span>
+              </template>
+              <template if:false={kr.target}>
+                <span class="slds-m-left_small">: {kr.achieved}</span>
+              </template>
+            </li>
+          </template>
+        </ul>
+      </template>
+
+      <template if:false={objective.keyResults.length}>
+        <p class="slds-text-color_weak">No key results.</p>
+      </template>
+    </div>
+  </article>
+</template>

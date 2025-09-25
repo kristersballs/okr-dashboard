@@ -1,0 +1,38 @@
+<template>
+  <section class={sectionClass}>
+    <h3 class="slds-text-heading_small slds-m-bottom_small">{section.name}</h3>
+
+    <div class="slds-grid slds-wrap slds-gutters">
+      <template for:each={section.objectives} for:item="obj">
+        <div key={obj.id}
+             class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-around_x-small">
+
+          <!-- Draggable container -->
+          <div class="okr-draggable"
+               data-objid={obj.id}
+               ondragover={handleDragOver}
+               ondrop={handleDrop}
+               ondragend={clearDragState}>
+
+            <!-- Drag handle -->
+            <div class="okr-drag-handle"
+                 title="Drag to reorder"
+                 draggable="true"
+                 data-objid={obj.id}
+                 ondragstart={handleDragStart}>
+              <lightning-icon icon-name="utility:drag" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+              <span class="slds-text-title_caps slds-text-color_weak">Drag</span>
+            </div>
+
+            <c-okr-objective-card objective={obj}></c-okr-objective-card>
+          </div>
+
+        </div>
+      </template>
+
+      <template if:true={isEmpty}>
+        <div class="slds-p-around_medium slds-text-color_weak">No objectives yet.</div>
+      </template>
+    </div>
+  </section>
+</template>

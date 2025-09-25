@@ -1,0 +1,142 @@
+<template>
+  <lightning-card title="OKR Dashboard">
+    <div class="page-pad" onokrchange={handleDataChanged}>
+      <!-- Header: filters + actions -->
+      <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+        <div class="slds-col slds-grow">
+          <div class="slds-text-title_bold">
+            User: {selectedUserLabel} &nbsp; | &nbsp; Year: {year}
+          </div>
+        </div>
+
+        <div class="slds-col slds-grow-none slds-grid slds-gutters slds-grid_vertical-align-end">
+          <div class="slds-col">
+            <lightning-combobox
+              label="Year"
+              value={year}
+              options={yearOptions}
+              onchange={handleYearPick}>
+            </lightning-combobox>
+          </div>
+
+          <div class="slds-col">
+            <lightning-combobox
+              label="User"
+              value={userId}
+              options={userOptions}
+              placeholder="Select user"
+              onchange={handleUserPick}>
+            </lightning-combobox>
+          </div>
+
+          <div class="slds-col slds-m-bottom_xx-small">
+            <lightning-button-menu alternative-text="Actions" menu-alignment="right" onselect={handleMenuSelect}>
+              <lightning-menu-item value="newObjective" label="New objective"></lightning-menu-item>
+              <lightning-menu-item value="newKeyResult" label="New key result"></lightning-menu-item>
+              <lightning-menu-item value="newSection"  label="New section"></lightning-menu-item>
+            </lightning-button-menu>
+          </div>
+        </div>
+      </div>
+
+      <template if:true={lastError}>
+        <div class="slds-p-around_small slds-theme_error slds-text-color_inverse">{lastError}</div>
+      </template>
+
+      <!-- SECTIONS -->
+      <template for:each={sections} for:item="sec">
+        <section key={sec._key} class="slds-m-vertical_large">
+          <div class="slds-border_bottom slds-m-bottom_small"></div>
+          <h2 class="slds-text-heading_small slds-m-bottom_small section-title">{sec.name}</h2>
+
+          <template if:true={sec.objectives.length}>
+            <div class="okr-row-container slds-scrollable_x slds-p-top_small"
+                 data-has-left-pad data-has-right-pad
+                 ondragover={handleObjDragOver}
+                 ondrop={handleObjDrop}>
+              <ul class="okr-row slds-grid slds-nowrap" role="list">
+                <template for:each={sec.objectives} for:item="obj">
+                  <li key={obj._key}
+                      class="okr-col"
+                      data-obj-id={obj._id}
+                      draggable="true"
+                      ondragstart={handleObjDragStart}
+                      ondragend={handleObjDragEnd}
+                      onkrdragstart={suspendObjDrag}
+                      onkrdragend={resumeObjDrag}>
+                    <c-okr-objective-card
+                      objective={obj}
+                      oncreatekr={openKrForObjective}>
+                    </c-okr-objective-card>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+
+          <template if:false={sec.objectives.length}>
+            <div class="slds-m-top_small slds-text-color_weak">No objectives in this section.</div>
+          </template>
+        </section>
+      </template>
+
+      <template if:true={showEmpty}>
+        <div class="slds-p-around_large slds-align_absolute-center slds-text-color_weak">
+          No sections or objectives for this selection.
+        </div>
+      </template>
+
+      <!-- New Section Modal -->
+      <c-okr-new-section-modal
+        if:true={showSectionModal}
+        user-id={userId}
+        year={year}
+        oncancel={closeSectionModal}
+        oncreated={sectionCreated}>
+      </c-okr-new-section-modal>
+
+      <!-- New KR Modal -->
+      <c-okr-new-key-result-modal
+        if:true={showKrModal}
+        user-id={userId}
+        year={year}
+        objective-id={krPresetObjectiveId}
+        target-type={krPresetType}
+        objective-options={objectiveOptionsFromBoard}
+        oncancel={closeKrModal}
+        onsuccess={krCreated}>
+      </c-okr-new-key-result-modal>
+
+      <template if:true={showObjectiveModal}>
+        <section class="slds-modal slds-fade-in-open" role="dialog" aria-labelledby="new-objective">
+          <div class="slds-modal__container">
+            <header class="slds-modal__header">
+              <h2 id="new-objective" class="slds-text-heading_medium">New objective</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_medium">
+              <lightning-input type="text" label="Objective name" value={objName} onchange={handleObjName}></lightning-input>
+
+              <div class="slds-m-top_small">
+                <div class="slds-text-title_caps slds-m-bottom_xx-small">Year</div>
+                <lightning-badge label={year}></lightning-badge>
+              </div>
+
+              <lightning-combobox class="slds-m-top_small"
+                                  label="Section"
+                                  value={objSectionId}
+                                  options={sectionOptionsFromBoard}
+                                  placeholder="Choose section"
+                                  onchange={handleObjSection}>
+              </lightning-combobox>
+            </div>
+            <footer class="slds-modal__footer">
+              <lightning-button variant="neutral" label="Cancel" onclick={closeObjectiveModal}></lightning-button>
+              <lightning-button variant="brand" label="Create" onclick={createObjective} disabled={disableCreateObjective}></lightning-button>
+            </footer>
+          </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+      </template>
+    </div>
+  </lightning-card>
+</template>

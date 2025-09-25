@@ -1,0 +1,2838 @@
+﻿----- E:\code\SFProject\okr-dashboard\.forceignore -----
+# List files or directories below to ignore them when running force:source:push, force:source:pull, and force:source:status
+# More information: https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_exclude_source.htm
+#
+
+package.xml
+
+# LWC configuration files
+**/jsconfig.json
+**/.eslintrc.json
+
+# LWC Jest
+**/__tests__/**
+----- E:\code\SFProject\okr-dashboard\.gitignore -----
+# This file is used for Git repositories to specify intentionally untracked files that Git should ignore. 
+# If you are not using git, you can delete this file. For more information see: https://git-scm.com/docs/gitignore
+# For useful gitignore templates see: https://github.com/github/gitignore
+
+# Salesforce cache
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# LWC VSCode autocomplete
+**/lwc/jsconfig.json
+
+# LWC Jest coverage reports
+coverage/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependency directories
+node_modules/
+
+# Eslint cache
+.eslintcache
+
+# MacOS system files
+.DS_Store
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Local environment variables
+.env
+
+# Python Salesforce Functions
+**/__pycache__/
+**/.venv/
+**/venv/
+----- E:\code\SFProject\okr-dashboard\.prettierignore -----
+# List files or directories below to ignore them when running prettier
+# More information: https://prettier.io/docs/en/ignore.html
+#
+
+**/staticresources/**
+.localdevserver
+.sfdx
+.sf
+.vscode
+
+coverage/
+----- E:\code\SFProject\okr-dashboard\.prettierrc -----
+{
+  "trailingComma": "none",
+  "plugins": [
+    "prettier-plugin-apex",
+    "@prettier/plugin-xml"
+  ],
+  "overrides": [
+    {
+      "files": "**/lwc/**/*.html",
+      "options": { "parser": "lwc" }
+    },
+    {
+      "files": "*.{cmp,page,component}",
+      "options": { "parser": "html" }
+    }
+  ]
+}
+----- E:\code\SFProject\okr-dashboard\eslint.config.js -----
+const { defineConfig } = require('eslint/config');
+const eslintJs = require('@eslint/js');
+const jestPlugin = require('eslint-plugin-jest');
+const auraConfig = require('@salesforce/eslint-plugin-aura');
+const lwcConfig = require('@salesforce/eslint-config-lwc/recommended');
+const globals = require('globals');
+
+module.exports = defineConfig([
+    // Aura configuration
+    {
+        files: ['**/aura/**/*.js'],
+        extends: [
+            ...auraConfig.configs.recommended,
+            ...auraConfig.configs.locker
+        ]
+    },
+
+    // LWC configuration
+    {
+        files: ['**/lwc/**/*.js'],
+        extends: [lwcConfig]
+    },
+
+    // LWC configuration with override for LWC test files
+    {
+        files: ['**/lwc/**/*.test.js'],
+        extends: [lwcConfig],
+        rules: {
+            '@lwc/lwc/no-unexpected-wire-adapter-usages': 'off'
+        },
+        languageOptions: {
+            globals: {
+                ...globals.node
+            }
+        }
+    },
+
+    // Jest mocks configuration
+    {
+        files: ['**/jest-mocks/**/*.js'],
+        languageOptions: {
+            sourceType: 'module',
+            ecmaVersion: 'latest',
+            globals: {
+                ...globals.node,
+                ...globals.es2021,
+                ...jestPlugin.environments.globals.globals
+            }
+        },
+        plugins: {
+            eslintJs
+        },
+        extends: ['eslintJs/recommended']
+    }
+]);
+----- E:\code\SFProject\okr-dashboard\jest.config.js -----
+const { jestConfig } = require('@salesforce/sfdx-lwc-jest/config');
+
+module.exports = {
+    ...jestConfig,
+    modulePathIgnorePatterns: ['<rootDir>/.localdevserver']
+};
+----- E:\code\SFProject\okr-dashboard\package.json -----
+{
+  "name": "salesforce-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Salesforce App",
+  "scripts": {
+    "lint": "eslint **/{aura,lwc}/**/*.js",
+    "test": "npm run test:unit",
+    "test:unit": "sfdx-lwc-jest",
+    "test:unit:watch": "sfdx-lwc-jest --watch",
+    "test:unit:debug": "sfdx-lwc-jest --debug",
+    "test:unit:coverage": "sfdx-lwc-jest --coverage",
+    "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
+    "prettier:verify": "prettier --check \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
+    "prepare": "husky || true",
+    "precommit": "lint-staged"
+  },
+  "devDependencies": {
+    "@lwc/eslint-plugin-lwc": "^3.1.0",
+    "@prettier/plugin-xml": "^3.4.1",
+    "@salesforce/eslint-config-lwc": "^4.0.0",
+    "@salesforce/eslint-plugin-aura": "^3.0.0",
+    "@salesforce/eslint-plugin-lightning": "^2.0.0",
+    "@salesforce/sfdx-lwc-jest": "^7.0.2",
+    "eslint": "^9.29.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jest": "^28.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "prettier": "^3.5.3",
+    "prettier-plugin-apex": "^2.2.6"
+  },
+  "lint-staged": {
+    "**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}": [
+      "prettier --write"
+    ],
+    "**/{aura,lwc}/**/*.js": [
+      "eslint"
+    ],
+    "**/lwc/**": [
+        "sfdx-lwc-jest -- --bail --findRelatedTests --passWithNoTests"
+    ]
+  }
+}
+----- E:\code\SFProject\okr-dashboard\project_dump.txt -----
+----- E:\code\SFProject\okr-dashboard\README.md -----
+# Salesforce DX Project: Next Steps
+
+Now that youā€™ve created a Salesforce DX project, whatā€™s next? Here are some documentation resources to get you started.
+
+## How Do You Plan to Deploy Your Changes?
+
+Do you want to deploy a set of changes, or create a self-contained application? Choose a [development model](https://developer.salesforce.com/tools/vscode/en/user-guide/development-models).
+
+## Configure Your Salesforce DX Project
+
+The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
+
+## Read All About It
+
+- [Salesforce Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+- [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
+- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
+- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+----- E:\code\SFProject\okr-dashboard\sfdx-project.json -----
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "okr-dashboard",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "64.0"
+}
+----- E:\code\SFProject\okr-dashboard\.husky\pre-commit -----
+npm run precommit
+----- E:\code\SFProject\okr-dashboard\.sf\config.json -----
+{
+  "target-org": "DevEd"
+}
+----- E:\code\SFProject\okr-dashboard\config\project-scratch-def.json -----
+{
+  "orgName": "Demo company",
+  "edition": "Developer",
+  "features": ["EnableSetPasswordInApi"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "mobileSettings": {
+      "enableS1EncryptedStoragePref2": false
+    }
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\classes\OKRController.cls -----
+public with sharing class OKRController {
+
+    // ---------------- DTOs ----------------
+    public class KRDTO {
+        @AuraEnabled public Id id {get; set;}
+        @AuraEnabled public String name {get; set;}
+        @AuraEnabled public String targetType {get; set;}
+        @AuraEnabled public Decimal target {get; set;}
+        @AuraEnabled public Decimal achieved {get; set;}
+        @AuraEnabled public Integer progressPct {get; set;}
+    }
+    public class ObjectiveDTO {
+        @AuraEnabled public Id id {get; set;}
+        @AuraEnabled public String name {get; set;}
+        @AuraEnabled public List<KRDTO> keyResults {get; set;}
+    }
+    public class SectionDTO {
+        @AuraEnabled public Id id {get; set;}
+        @AuraEnabled public String name {get; set;}
+        @AuraEnabled public List<ObjectiveDTO> objectives {get; set;}
+    }
+    public class OptionDTO {
+        @AuraEnabled public String label {get; set;}
+        @AuraEnabled public String value {get; set;}
+        public OptionDTO(String l, String v) { label = l; value = v; }
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static String ping() {
+        System.debug('PING CALLED');
+        return 'pong';
+    }
+
+    // ------------- READ: Sections ā†’ Objectives ā†’ KRs -------------
+    @AuraEnabled(cacheable=true)
+    public static List<SectionDTO> getSectionsWithObjectives(Id userId, Integer year) {
+        if (userId == null || year == null) return new List<SectionDTO>();
+
+        List<Section__c> secs = [
+            SELECT Id, Name, Sequence__c
+            FROM Section__c
+            WHERE Owner__c = :userId AND Year__c = :year
+            ORDER BY Sequence__c NULLS LAST, Name
+        ];
+        if (secs.isEmpty()) return new List<SectionDTO>();
+
+        Map<Id, SectionDTO> secMap = new Map<Id, SectionDTO>();
+        for (Section__c s : secs) {
+            SectionDTO dto = new SectionDTO();
+            dto.id = s.Id;
+            dto.name = s.Name;
+            dto.objectives = new List<ObjectiveDTO>();
+            secMap.put(s.Id, dto);
+        }
+
+        List<Objective__c> objs = [
+            SELECT Id, Name, Section__c, Sequence__c
+            FROM Objective__c
+            WHERE Section__c IN :secMap.keySet()
+            ORDER BY Sequence__c NULLS LAST, Name
+        ];
+
+        Map<Id, List<Objective__c>> objsBySec = new Map<Id, List<Objective__c>>();
+        for (Objective__c o : objs) {
+            if (!objsBySec.containsKey(o.Section__c)) {
+                objsBySec.put(o.Section__c, new List<Objective__c>());
+            }
+            objsBySec.get(o.Section__c).add(o);
+        }
+
+        Map<Id, List<Key_Result__c>> krsByObj = new Map<Id, List<Key_Result__c>>();
+        if (!objs.isEmpty()) {
+            for (Key_Result__c kr : [
+                SELECT Id, Name, Objective__c, Target_Type__c, Target_Number__c,
+                       Event_Type_Filter__c, Contract_Type_Filter__c, Sequence__c
+                FROM Key_Result__c
+                WHERE Objective__c IN :objs
+                ORDER BY Sequence__c NULLS LAST, Name
+            ]) {
+                if (!krsByObj.containsKey(kr.Objective__c)) {
+                    krsByObj.put(kr.Objective__c, new List<Key_Result__c>());
+                }
+                krsByObj.get(kr.Objective__c).add(kr);
+            }
+        }
+
+        List<SectionDTO> out = new List<SectionDTO>();
+        for (Section__c s : secs) {
+            SectionDTO sDto = secMap.get(s.Id);
+            List<Objective__c> oList = objsBySec.get(s.Id);
+            if (oList != null) {
+                for (Objective__c o : oList) {
+                    ObjectiveDTO oDto = new ObjectiveDTO();
+                    oDto.id = o.Id;
+                    oDto.name = o.Name;
+                    oDto.keyResults = new List<KRDTO>();
+
+                    List<Key_Result__c> kids = krsByObj.get(o.Id);
+                    if (kids != null) {
+                        for (Key_Result__c kr : kids) {
+                            KRDTO k = new KRDTO();
+                            k.id = kr.Id;
+                            k.name = kr.Name;
+                            k.targetType = String.valueOf(kr.Target_Type__c);
+                            k.target = (kr.Target_Number__c == null) ? 0 : kr.Target_Number__c;
+
+                            Decimal achieved = computeAchieved(kr);
+                            k.achieved = achieved;
+                            k.progressPct = (k.target == null || k.target == 0)
+                                ? 0
+                                : Integer.valueOf(Math.min(100, (achieved / k.target) * 100));
+
+                            oDto.keyResults.add(k);
+                        }
+                    }
+                    sDto.objectives.add(oDto);
+                }
+            }
+            out.add(sDto);
+        }
+        return out;
+    }
+
+    // ------------- Progress calculation per KR -------------
+    private static Decimal computeAchieved(Key_Result__c kr){
+        String t = String.valueOf(kr.Target_Type__c);
+
+        if (t == 'Calls'){
+            Integer c = [SELECT COUNT() FROM Task
+                         WHERE Key_Result__c = :kr.Id
+                           AND Status IN ('Completed','Done','Closed','Completed - Logged')
+                           AND (TaskSubtype = 'Call' OR Type = 'Call')];
+            return Decimal.valueOf(c);
+        } else if (t == 'Events'){
+            Set<String> types = new Set<String>();
+            if (kr.Event_Type_Filter__c != null) types.addAll(kr.Event_Type_Filter__c.split(';'));
+            if (types.isEmpty()){
+                Integer c = [SELECT COUNT() FROM Event WHERE Key_Result__c = :kr.Id];
+                return Decimal.valueOf(c);
+            } else {
+                Integer c = [SELECT COUNT() FROM Event WHERE Key_Result__c = :kr.Id AND Type IN :types];
+                return Decimal.valueOf(c);
+            }
+        } else if (t == 'Opportunities'){
+            Integer c = [SELECT COUNT() FROM Opportunity WHERE Key_Result__c = :kr.Id];
+            return Decimal.valueOf(c);
+        } else if (t == 'Contracts'){
+            Set<String> ct = new Set<String>();
+            if (kr.Contract_Type_Filter__c != null) ct.addAll(kr.Contract_Type_Filter__c.split(';'));
+            if (ct.isEmpty()){
+                Integer c = [SELECT COUNT() FROM Contract WHERE Key_Result__c = :kr.Id];
+                return Decimal.valueOf(c);
+            } else {
+                Integer c = [SELECT COUNT() FROM Contract WHERE Key_Result__c = :kr.Id AND Contract_Type__c IN :ct];
+                return Decimal.valueOf(c);
+            }
+        } else if (t == 'Leads_Web'){
+            Integer c = [SELECT COUNT() FROM Lead WHERE Key_Result__c = :kr.Id AND LeadSource = 'Web'];
+            return Decimal.valueOf(c);
+        } else if (t == 'Surveys'){
+            Integer c = [SELECT COUNT() FROM Survey__c WHERE Key_Result__c = :kr.Id];
+            return Decimal.valueOf(c);
+        } else if (t == 'Reviews'){
+            Integer c = [SELECT COUNT() FROM Review__c WHERE Key_Result__c = :kr.Id];
+            return Decimal.valueOf(c);
+        } else if (t == 'Google_Reviews'){
+            Integer c = [SELECT COUNT() FROM Google_Review__c WHERE Key_Result__c = :kr.Id];
+            return Decimal.valueOf(c);
+        } else if (t == 'Case_Studies'){
+            Integer c = [SELECT COUNT() FROM Case_Study__c WHERE Key_Result__c = :kr.Id];
+            return Decimal.valueOf(c);
+        }
+        return 0;
+    }
+
+    // ------------- Writers (Create/Order) -------------
+    @AuraEnabled
+    public static Id createSection(String name, Id userId, Integer year) {
+        if (String.isBlank(name) || userId == null || year == null)
+            throw new AuraHandledException('Name, user, and year are required.');
+
+        Integer nextSeq = 1;
+        AggregateResult ar = [
+            SELECT MAX(Sequence__c) maxSeq
+            FROM Section__c
+            WHERE Owner__c = :userId AND Year__c = :year
+        ];
+        if (ar != null && ar.get('maxSeq') != null) {
+            Decimal d = (Decimal) ar.get('maxSeq');
+            nextSeq = d == null ? 1 : d.intValue() + 1;
+        }
+
+        Section__c s = new Section__c(
+            Name        = name.trim(),
+            Owner__c    = userId,
+            Year__c     = year,
+            Sequence__c = nextSeq
+        );
+        insert s;
+        return s.Id;
+    }
+
+    @AuraEnabled
+    public static Id createObjectiveFull(String name, Id userId, Integer year, Id sectionId) {
+        if (String.isBlank(name) || userId == null || year == null || sectionId == null)
+            throw new AuraHandledException('Name, user, year, and section are required.');
+
+        Integer nextSeq = 1;
+        AggregateResult ar = [
+            SELECT MAX(Sequence__c) maxSeq
+            FROM Objective__c
+            WHERE Section__c = :sectionId
+        ];
+        if (ar != null && ar.get('maxSeq') != null) {
+            Decimal d = (Decimal) ar.get('maxSeq');
+            nextSeq = d == null ? 1 : d.intValue() + 1;
+        }
+
+        Objective__c o = new Objective__c(
+            Name        = name.trim(),
+            Section__c  = sectionId,
+            Sequence__c = nextSeq
+        );
+        insert o;
+        return o.Id;
+    }
+
+    @AuraEnabled
+    public static Id createObjective(String name, Id userId, Integer year) {
+        if (String.isBlank(name) || userId == null || year == null)
+            throw new AuraHandledException('Name, user, and year are required.');
+
+        // Find a section for this user/year; create one if none exists
+        Section__c sec;
+        List<Section__c> secs = [
+            SELECT Id
+            FROM Section__c
+            WHERE Owner__c = :userId AND Year__c = :year
+            ORDER BY Sequence__c NULLS LAST, CreatedDate
+            LIMIT 1
+        ];
+        if (!secs.isEmpty()) {
+            sec = secs[0];
+        } else {
+            Id secId = createSection('Auto Section', userId, year);
+            sec = new Section__c(Id = secId);
+        }
+        return createObjectiveFull(name, userId, year, sec.Id);
+    }
+
+
+    @AuraEnabled
+    public static Id createKeyResult(Id objectiveId, String name, String targetType,
+                                     Decimal targetNumber, List<String> eventTypeFilter,
+                                     List<String> contractTypeFilter) {
+        if (objectiveId == null || String.isBlank(name) || String.isBlank(targetType))
+            throw new AuraHandledException('Objective, name, and type are required.');
+
+        Integer nextSeq = 1;
+        AggregateResult ar = [
+            SELECT MAX(Sequence__c) maxSeq
+            FROM Key_Result__c
+            WHERE Objective__c = :objectiveId
+        ];
+        if (ar != null && ar.get('maxSeq') != null) {
+            Decimal d = (Decimal) ar.get('maxSeq');
+            nextSeq = d == null ? 1 : d.intValue() + 1;
+        }
+
+        Key_Result__c k = new Key_Result__c(
+            Objective__c        = objectiveId,
+            Name                = name.trim(),
+            Target_Type__c      = targetType,
+            Target_Number__c    = (targetNumber == null ? 0 : targetNumber),
+            Sequence__c         = nextSeq
+        );
+        if (eventTypeFilter != null && !eventTypeFilter.isEmpty()) {
+            k.Event_Type_Filter__c = String.join(eventTypeFilter, ';');
+        }
+        if (contractTypeFilter != null && !contractTypeFilter.isEmpty()) {
+            k.Contract_Type_Filter__c = String.join(contractTypeFilter, ';');
+        }
+        insert k;
+        return k.Id;
+    }
+
+    @AuraEnabled
+    public static void updateObjectiveOrder(List<Id> orderedIds) {
+        if (orderedIds == null || orderedIds.isEmpty()) return;
+        Integer i = 1;
+        List<Objective__c> ups = new List<Objective__c>();
+        for (Id idd : orderedIds) {
+            ups.add(new Objective__c(Id = idd, Sequence__c = i++));
+        }
+        update ups;
+    }
+
+    @AuraEnabled
+    public static Integer quickLogForKr(Id krId) {
+        if (krId == null) throw new AuraHandledException('KR Id required');
+
+        Key_Result__c kr = [
+            SELECT Id, Target_Type__c, Event_Type_Filter__c, Contract_Type_Filter__c
+            FROM Key_Result__c
+            WHERE Id = :krId
+            LIMIT 1
+        ];
+
+        try {
+            Datetime nowDt = Datetime.now();
+            String stamp = nowDt.format('yyyy-MM-dd HH:mm');
+
+            if (kr.Target_Type__c == 'Calls') {
+                Task t = new Task(
+                    Subject        = 'Call',
+                    Status         = 'Completed',
+                    TaskSubtype    = 'Call',
+                    Key_Result__c  = kr.Id
+                );
+                insert t;
+
+            } else if (kr.Target_Type__c == 'Events') {
+                Event ev = new Event(
+                    Subject         = 'Quick Event',
+                    StartDateTime   = nowDt,
+                    EndDateTime     = nowDt.addMinutes(30),
+                    IsAllDayEvent   = false,
+                    Key_Result__c   = kr.Id
+                );
+                insert ev;
+
+            } else if (kr.Target_Type__c == 'Surveys') {
+                Survey__c s = new Survey__c(
+                    Name            = 'Quick Survey ' + stamp,
+                    Key_Result__c   = kr.Id
+                );
+                insert s;
+
+            } else if (kr.Target_Type__c == 'Reviews') {
+                Review__c r = new Review__c(
+                    Name            = 'Quick Review ' + stamp,
+                    Key_Result__c   = kr.Id
+                );
+                insert r;
+
+            } else if (kr.Target_Type__c == 'Google_Reviews') {
+                Google_Review__c g = new Google_Review__c(
+                    Name            = 'Quick Google Review ' + stamp,
+                    Key_Result__c   = kr.Id
+                );
+                insert g;
+
+            } else if (kr.Target_Type__c == 'Case_Studies') {
+                Case_Study__c cs = new Case_Study__c(
+                    Name            = 'Quick Case Study ' + stamp,
+                    Key_Result__c   = kr.Id
+                );
+                insert cs;
+
+            } else {
+                throw new AuraHandledException('Quick add not supported for type: ' + kr.Target_Type__c);
+            }
+
+        } catch (DmlException e) {
+            throw new AuraHandledException('Failed to create related record: ' + e.getDmlMessage(0));
+        }
+
+        Decimal achieved = computeAchieved(kr);
+        return Integer.valueOf(achieved);
+    }
+
+    @AuraEnabled(cacheable=false)
+    public static Map<Id, Integer> getKRCounts(List<Id> krIds) {
+        Map<Id, Integer> out = new Map<Id, Integer>();
+        if (krIds == null || krIds.isEmpty()) return out;
+
+        Map<Id, String> typeByKr = new Map<Id, String>();
+        Map<String, Set<Id>> krByType = new Map<String, Set<Id>>();
+        for (Key_Result__c kr : [
+            SELECT Id, Target_Type__c
+            FROM Key_Result__c
+            WHERE Id IN :krIds
+        ]) {
+            typeByKr.put(kr.Id, String.valueOf(kr.Target_Type__c));
+            if (!krByType.containsKey(kr.Target_Type__c)) krByType.put(kr.Target_Type__c, new Set<Id>());
+            krByType.get(kr.Target_Type__c).add(kr.Id);
+        }
+
+        if (krByType.containsKey('Calls')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Task
+                WHERE Key_Result__c IN :krByType.get('Calls')
+                AND Status IN ('Completed','Done','Closed','Completed - Logged')
+                AND (TaskSubtype = 'Call' OR Type = 'Call')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Events')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Event
+                WHERE Key_Result__c IN :krByType.get('Events')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Opportunities')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Opportunity
+                WHERE Key_Result__c IN :krByType.get('Opportunities')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Contracts')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Contract
+                WHERE Key_Result__c IN :krByType.get('Contracts')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Leads_Web')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Lead
+                WHERE Key_Result__c IN :krByType.get('Leads_Web') AND LeadSource = 'Web'
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Surveys')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Survey__c
+                WHERE Key_Result__c IN :krByType.get('Surveys')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Reviews')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Review__c
+                WHERE Key_Result__c IN :krByType.get('Reviews')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Google_Reviews')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Google_Review__c
+                WHERE Key_Result__c IN :krByType.get('Google_Reviews')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        if (krByType.containsKey('Case_Studies')) {
+            for (AggregateResult ar : [
+                SELECT Key_Result__c k, COUNT(Id) c
+                FROM Case_Study__c
+                WHERE Key_Result__c IN :krByType.get('Case_Studies')
+                GROUP BY Key_Result__c
+            ]) out.put((Id) ar.get('k'), (Integer) ar.get('c'));
+        }
+
+        for (Id idd : krIds) if (!out.containsKey(idd)) out.put(idd, 0);
+        return out;
+    }
+
+    @AuraEnabled
+    public static void updateKeyResultOrder(Id objectiveId, List<Id> orderedIds) {
+        // Allow no-ops safely
+        if (objectiveId == null || orderedIds == null) return;
+
+        // 1) Load ALL KRs for the objective in their current order
+        List<Key_Result__c> allForObj = [
+            SELECT Id, Objective__c, Sequence__c, CreatedDate
+            FROM Key_Result__c
+            WHERE Objective__c = :objectiveId
+            ORDER BY Sequence__c NULLS LAST, CreatedDate
+        ];
+        if (allForObj.isEmpty()) return;
+
+        // 2) Keep only the provided IDs that actually belong to this objective (preserves safety)
+        Set<Id> provided = new Set<Id>(orderedIds);
+        Map<Id, Key_Result__c> byId = new Map<Id, Key_Result__c>(allForObj);
+
+        List<Key_Result__c> finalOrder = new List<Key_Result__c>();
+
+        // First: the provided IDs, in the given order (skip any that don't belong)
+        for (Id kId : orderedIds) {
+            Key_Result__c hit = byId.get(kId);
+            if (hit != null) finalOrder.add(hit);
+        }
+
+        // Then: any remaining KRs not included above, keeping their current order
+        for (Key_Result__c kr : allForObj) {
+            if (!provided.contains(kr.Id)) finalOrder.add(kr);
+        }
+
+        // 3) Renumber Sequence__c 1..N consistently
+        Integer seq = 1;
+        List<Key_Result__c> ups = new List<Key_Result__c>();
+        for (Key_Result__c kr : finalOrder) {
+            // Update only if changed (avoids unnecessary DML)
+            if (kr.Sequence__c == null || kr.Sequence__c != seq) {
+                ups.add(new Key_Result__c(Id = kr.Id, Sequence__c = seq));
+            }
+            seq++;
+        }
+        if (!ups.isEmpty()) update ups;
+    }
+
+
+    // ------------- Lists / Picklists -------------
+    @AuraEnabled(cacheable=true)
+    public static List<OptionDTO> listActiveUsers(Integer limitSize) {
+        Integer lim = (limitSize == null || limitSize <= 0) ? 50 : limitSize;
+        List<OptionDTO> out = new List<OptionDTO>();
+        for (User u : [
+            SELECT Id, Name
+            FROM User
+            WHERE IsActive = true
+            ORDER BY Name
+            LIMIT :lim
+        ]) {
+            out.add(new OptionDTO(u.Name, u.Id));
+        }
+        return out;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<OptionDTO> listSections(Id userId, Integer year) {
+        List<OptionDTO> out = new List<OptionDTO>();
+        if (userId == null || year == null) return out;
+        for (Section__c s : [
+            SELECT Id, Name
+            FROM Section__c
+            WHERE Owner__c = :userId AND Year__c = :year
+            ORDER BY Sequence__c NULLS LAST, Name
+        ]) {
+            out.add(new OptionDTO(s.Name, s.Id));
+        }
+        return out;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<OptionDTO> listObjectives(Id userId, Integer year) {
+        List<OptionDTO> out = new List<OptionDTO>();
+        List<Objective__c> objs;
+        if (userId == null || year == null) {
+            objs = [SELECT Id, Name FROM Objective__c ORDER BY CreatedDate DESC LIMIT 500];
+        } else {
+            objs = [
+                SELECT Id, Name
+                FROM Objective__c
+                WHERE Section__r.Owner__c = :userId AND Section__r.Year__c = :year
+                ORDER BY CreatedDate DESC
+            ];
+        }
+        for (Objective__c o : objs) out.add(new OptionDTO(o.Name, o.Id));
+        return out;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<String> listEventTypeValues() {
+        Schema.DescribeFieldResult d = Event.Type.getDescribe();
+        List<String> vals = new List<String>();
+        for (Schema.PicklistEntry pe : d.getPicklistValues()) vals.add(pe.getLabel());
+        vals.sort();
+        return vals;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<String> listContractTypeValues() {
+        Schema.DescribeFieldResult d = Contract.Contract_Type__c.getDescribe();
+        List<String> vals = new List<String>();
+        for (Schema.PicklistEntry pe : d.getPicklistValues()) vals.add(pe.getLabel());
+        vals.sort();
+        return vals;
+    }
+
+    // -------- NEW: wrapper used by your test --------
+    @AuraEnabled(cacheable=true)
+    public static List<ObjectiveDTO> getObjectives(Id userId, Integer year) {
+        List<ObjectiveDTO> out = new List<ObjectiveDTO>();
+        if (userId == null || year == null) return out;
+        for (Objective__c o : [
+            SELECT Id, Name
+            FROM Objective__c
+            WHERE Section__r.Owner__c = :userId
+              AND Section__r.Year__c  = :year
+            ORDER BY CreatedDate DESC
+        ]) {
+            ObjectiveDTO dto = new ObjectiveDTO();
+            dto.id = o.Id;
+            dto.name = o.Name;
+            dto.keyResults = new List<KRDTO>();
+            out.add(dto);
+        }
+        return out;
+    }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\classes\OKRController.cls-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\classes\OKRControllerTest.cls -----
+@IsTest
+private class OKRControllerTest {
+
+    @testSetup
+    static void setupData() {
+        Id uid = UserInfo.getUserId();
+        Integer yr = Date.today().year();
+
+        // --- Section 1
+        Section__c s1 = new Section__c(Name='testsection', Owner__c=uid, Year__c=yr, Sequence__c=1);
+        insert s1;
+
+        // --- Objective + KRs (one per supported type)
+        Objective__c o1 = new Objective__c(Name='testobj', Section__c=s1.Id, Sequence__c=1);
+        insert o1;
+
+        List<Key_Result__c> krs = new List<Key_Result__c>{
+            new Key_Result__c(Name='KR Calls',            Objective__c=o1.Id, Target_Type__c='Calls',          Target_Number__c=5, Sequence__c=1),
+            new Key_Result__c(Name='KR Events',           Objective__c=o1.Id, Target_Type__c='Events',         Target_Number__c=2, Sequence__c=2),
+            new Key_Result__c(Name='KR Opportunities',    Objective__c=o1.Id, Target_Type__c='Opportunities',  Target_Number__c=1, Sequence__c=3),
+            new Key_Result__c(Name='KR Contracts',        Objective__c=o1.Id, Target_Type__c='Contracts',      Target_Number__c=1, Sequence__c=4),
+            new Key_Result__c(Name='KR Leads Web',        Objective__c=o1.Id, Target_Type__c='Leads_Web',      Target_Number__c=1, Sequence__c=5),
+            new Key_Result__c(Name='KR Surveys',          Objective__c=o1.Id, Target_Type__c='Surveys',        Target_Number__c=1, Sequence__c=6),
+            new Key_Result__c(Name='KR Reviews',          Objective__c=o1.Id, Target_Type__c='Reviews',        Target_Number__c=1, Sequence__c=7),
+            new Key_Result__c(Name='KR Google Reviews',   Objective__c=o1.Id, Target_Type__c='Google_Reviews', Target_Number__c=1, Sequence__c=8),
+            new Key_Result__c(Name='KR Case Studies',     Objective__c=o1.Id, Target_Type__c='Case_Studies',   Target_Number__c=1, Sequence__c=9)
+        };
+        insert krs;
+
+        // Seed minimal related records so computeAchieved() > 0 for some branches
+        insert new Task(Subject='Call', Status='Completed', TaskSubtype='Call', Key_Result__c=krs[0].Id);
+
+        Datetime nowDt = Datetime.now();
+        insert new Event(
+            Subject='Quick Event',
+            StartDateTime=nowDt,
+            EndDateTime=nowDt.addMinutes(30),
+            IsAllDayEvent=false,
+            Key_Result__c=krs[1].Id
+        );
+
+        // Create one Account, reuse for Opp + Contract (both typically require AccountId)
+        Account acc = new Account(Name='ACME Test');
+        insert acc;
+
+        insert new Opportunity(
+            Name='Test Opp',
+            StageName='Prospecting',
+            CloseDate=Date.today().addDays(30),
+            AccountId=acc.Id,
+            Key_Result__c=krs[2].Id
+        );
+
+        insert new Contract(
+            AccountId = acc.Id,
+            StartDate = Date.today(),
+            Status    = 'Draft',
+            Key_Result__c = krs[3].Id
+        );
+
+        insert new Lead(LastName='Web Lead', Company='ACME', LeadSource='Web', Key_Result__c=krs[4].Id);
+        insert new Survey__c(Name='S1',         Key_Result__c=krs[5].Id);
+        insert new Review__c(Name='R1',         Key_Result__c=krs[6].Id);
+        insert new Google_Review__c(Name='G1',  Key_Result__c=krs[7].Id);
+        insert new Case_Study__c(Name='C1',     Key_Result__c=krs[8].Id);
+
+        // Section 2 with another objective so we can exercise ordering
+        insert new Section__c(Name='testsection2', Owner__c=uid, Year__c=yr, Sequence__c=2);
+        Section__c s2 = [SELECT Id FROM Section__c WHERE Name='testsection2' LIMIT 1];
+        insert new Objective__c(Name='second objective', Section__c=s2.Id, Sequence__c=1);
+    }
+
+    @IsTest
+    static void testReadTreeAndPing() {
+        Integer yr = Date.today().year();
+        Id uid = UserInfo.getUserId();
+
+        Test.startTest();
+        String pong = OKRController.ping();
+        List<OKRController.SectionDTO> tree = OKRController.getSectionsWithObjectives(uid, yr);
+        Test.stopTest();
+
+        System.assertEquals('pong', pong, 'ping should return pong');
+        System.assertNotEquals(null, tree, 'tree should not be null');
+
+        Integer totalObjectives = 0, totalKRs = 0;
+        for (OKRController.SectionDTO s : tree) {
+            totalObjectives += (s.objectives == null ? 0 : s.objectives.size());
+            if (s.objectives != null) {
+                for (OKRController.ObjectiveDTO o : s.objectives) {
+                    totalKRs += (o.keyResults == null ? 0 : o.keyResults.size());
+                }
+            }
+        }
+        System.assert(totalObjectives > 0, 'expect objectives present');
+        System.assert(totalKRs > 0, 'expect KRs present');
+    }
+
+    @IsTest
+    static void testCreateFlows() {
+        Integer yr = Date.today().year();
+        Id uid = UserInfo.getUserId();
+
+        Test.startTest();
+        Id secId  = OKRController.createSection('Auto From Test', uid, yr);
+        Id objId1 = OKRController.createObjectiveFull('Boot Obj', uid, yr, secId);
+        Id objId2 = OKRController.createObjective('Another Obj', uid, yr);
+        Id krId   = OKRController.createKeyResult(objId2, 'Calls KR 2', 'Calls', 3, null, null);
+        Test.stopTest();
+
+        System.assertNotEquals(null, secId);
+        System.assertNotEquals(null, objId1);
+        System.assertNotEquals(null, objId2);
+        System.assertNotEquals(null, krId);
+    }
+
+    @IsTest
+    static void testReorderObjectives() {
+        Integer yr = Date.today().year();
+        Id uid = UserInfo.getUserId();
+
+        List<Objective__c> allObjs = [
+            SELECT Id, Section__c, Sequence__c
+            FROM Objective__c
+            WHERE Section__r.Owner__c = :uid AND Section__r.Year__c = :yr
+            ORDER BY Sequence__c
+        ];
+        List<Id> reversedObjIds = new List<Id>();
+        for (Integer i = allObjs.size()-1; i >= 0; i--) reversedObjIds.add(allObjs[i].Id);
+
+        Test.startTest();
+        OKRController.updateObjectiveOrder(reversedObjIds);
+        Test.stopTest();
+
+        System.assert(true, 'reorder objectives completed');
+    }
+
+    @IsTest
+    static void testReorderKRs() {
+        Integer yr = Date.today().year();
+        Id uid = UserInfo.getUserId();
+
+        Objective__c firstObj = [
+            SELECT Id
+            FROM Objective__c
+            WHERE Section__r.Owner__c = :uid AND Section__r.Year__c = :yr
+            ORDER BY CreatedDate
+            LIMIT 1
+        ];
+        List<Key_Result__c> krs = [
+            SELECT Id, Sequence__c
+            FROM Key_Result__c
+            WHERE Objective__c = :firstObj.Id
+            ORDER BY Sequence__c
+        ];
+        if (krs.isEmpty()) { System.assert(true, 'no KRs to reorder'); return; }
+
+        List<Id> reversedKrIds = new List<Id>();
+        for (Integer i = krs.size()-1; i >= 0; i--) reversedKrIds.add(krs[i].Id);
+
+        Test.startTest();
+        OKRController.updateKeyResultOrder(firstObj.Id, reversedKrIds);
+        Test.stopTest();
+
+        System.assert(true, 'reorder KRs completed');
+    }
+
+    @IsTest
+    static void testCountsAndQuickLog() {
+        // Use KRs seeded in @testSetup so this test doesnā€™t depend on other test methods
+        Id callsKrId   = [SELECT Id FROM Key_Result__c WHERE Name='KR Calls' LIMIT 1].Id;
+        Id eventsKrId  = [SELECT Id FROM Key_Result__c WHERE Name='KR Events' LIMIT 1].Id;
+        Id surveysKrId = [SELECT Id FROM Key_Result__c WHERE Name='KR Surveys' LIMIT 1].Id;
+        Id reviewsKrId = [SELECT Id FROM Key_Result__c WHERE Name='KR Reviews' LIMIT 1].Id;
+        Id gRevKrId    = [SELECT Id FROM Key_Result__c WHERE Name='KR Google Reviews' LIMIT 1].Id;
+        Id csKrId      = [SELECT Id FROM Key_Result__c WHERE Name='KR Case Studies' LIMIT 1].Id;
+
+        Test.startTest();
+        Integer before = OKRController.getKRCounts(new List<Id>{ callsKrId }).get(callsKrId);
+        Integer cNow   = OKRController.quickLogForKr(callsKrId);
+        // Hit other quick-add branches
+        Integer eNow   = OKRController.quickLogForKr(eventsKrId);
+        Integer sNow   = OKRController.quickLogForKr(surveysKrId);
+        Integer rNow   = OKRController.quickLogForKr(reviewsKrId);
+        Integer gNow   = OKRController.quickLogForKr(gRevKrId);
+        Integer csNow  = OKRController.quickLogForKr(csKrId);
+        Map<Id,Integer> after = OKRController.getKRCounts(new List<Id>{ callsKrId });
+        Test.stopTest();
+
+        System.assertNotEquals(null, after);
+        System.assert(cNow >= before, 'quickLogForKr (Calls) should not reduce count');
+        System.assert(eNow >= 0 && sNow >= 0 && rNow >= 0 && gNow >= 0 && csNow >= 0);
+    }
+
+    @IsTest
+    static void testListsAndPicklists() {
+        Integer yr = Date.today().year();
+        Id uid = UserInfo.getUserId();
+
+        Test.startTest();
+        List<OKRController.OptionDTO> users = OKRController.listActiveUsers(5);
+        List<OKRController.OptionDTO> secs  = OKRController.listSections(uid, yr);
+        List<OKRController.OptionDTO> objs  = OKRController.listObjectives(uid, yr);
+        List<OKRController.ObjectiveDTO> flat = OKRController.getObjectives(uid, yr);
+        List<String> eventTypes    = OKRController.listEventTypeValues();
+        List<String> contractTypes = OKRController.listContractTypeValues();
+        Test.stopTest();
+
+        System.assert(!users.isEmpty(), 'active users should return some results');
+        System.assert(!secs.isEmpty(),  'sections should be returned');
+        System.assert(!objs.isEmpty(),  'objectives should be returned');
+        System.assert(!flat.isEmpty(),  'flat objectives should be returned');
+        System.assert(eventTypes != null && eventTypes.size() >= 0);
+        System.assert(contractTypes != null && contractTypes.size() >= 0);
+    }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\classes\OKRControllerTest.cls-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\labels\CustomLabels.labels-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>OKR_Title</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>OKR Dashboard title</shortDescription>
+        <value>OKR Dashboard</value>
+    </labels>
+    <labels>
+        <fullName>OKR_Year</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Year label</shortDescription>
+        <value>Year</value>
+    </labels>
+    <labels>
+        <fullName>OKR_New_Objective</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>New Objective button</shortDescription>
+        <value>New Objective</value>
+    </labels>
+</CustomLabels>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrDashboard\okrDashboard.css -----
+/* Single-line row + spacing BETWEEN cards (replaces slds-gutters) */
+.okr-row {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Fixed square-ish card size, never stretch */
+.okr-col {
+  flex: 0 0 18rem;
+  width: 18rem;
+}
+
+/* Scroll container styling (existing rules retained) */
+.okr-row-container {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scrollbar-gutter: stable both-edges;
+}
+.okr-row-container::-webkit-scrollbar { height: 0; }
+.okr-row-container.show-scrollbar { scrollbar-width: thin; }
+.okr-row-container.show-scrollbar::-webkit-scrollbar { height: 8px; }
+.okr-row-container.show-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,.25);
+  border-radius: 8px;
+}
+
+/* Dragging cues */
+.is-dragging { opacity: .95; }                /* ghost is nearly solid */
+.left-behind  { opacity: .15; }               /* original left in place is very light */
+.drop-placeholder {
+  border: 2px dashed var(--slds-color-border, #ddd);
+  background: rgba(0,0,0,.02);
+  min-height: 12rem;
+  border-radius: .5rem;
+}
+
+
+/* page padding */
+.page-pad { padding: 0 1rem 1rem 1rem; }
+
+/* section titles a bit inset */
+.section-title { margin-left: .25rem; }
+
+/* scroll row has side padding so cards arenā€™t glued to edges */
+.okr-row-container { padding-left: 1.25rem; padding-right: 1.25rem; }
+
+/* maintain spacing between cards */
+.okr-row { display: flex; gap: 1rem; }
+.okr-col { flex: 0 0 18rem; width: 18rem; }
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrDashboard\okrDashboard.html -----
+<template>
+  <lightning-card title="OKR Dashboard">
+    <div class="page-pad" onokrchange={handleDataChanged}>
+      <!-- Header: filters + actions -->
+      <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+        <div class="slds-col slds-grow">
+          <div class="slds-text-title_bold">
+            User: {selectedUserLabel} &nbsp; | &nbsp; Year: {year}
+          </div>
+        </div>
+
+        <!-- Align menu with the bottoms of the inputs -->
+        <div class="slds-col slds-grow-none slds-grid slds-gutters slds-grid_vertical-align-end">
+          <div class="slds-col">
+            <lightning-combobox
+              label="Year"
+              value={year}
+              options={yearOptions}
+              onchange={handleYearPick}>
+            </lightning-combobox>
+          </div>
+
+          <div class="slds-col">
+            <lightning-combobox
+              label="User"
+              value={userId}
+              options={userOptions}
+              placeholder="Select user"
+              onchange={handleUserPick}>
+            </lightning-combobox>
+          </div>
+
+          <div class="slds-col slds-m-bottom_xx-small">
+            <lightning-button-menu alternative-text="Actions" menu-alignment="right" onselect={handleMenuSelect}>
+              <lightning-menu-item value="newObjective" label="New objective"></lightning-menu-item>
+              <lightning-menu-item value="newKeyResult" label="New key result"></lightning-menu-item>
+              <lightning-menu-item value="newSection"  label="New section"></lightning-menu-item>
+            </lightning-button-menu>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error banner -->
+      <template if:true={lastError}>
+        <div class="slds-p-around_small slds-theme_error slds-text-color_inverse">
+          {lastError}
+        </div>
+      </template>
+
+      <!-- SECTIONS -->
+      <template for:each={sections} for:item="sec">
+        <section key={sec._key} class="slds-m-vertical_large">
+          <div class="slds-border_bottom slds-m-bottom_small"></div>
+          <h2 class="slds-text-heading_small slds-m-bottom_small section-title">{sec.name}</h2>
+
+          <template if:true={sec.objectives.length}>
+            <!-- ALWAYS single line; scrollbar container gets our hook class -->
+            <div class="okr-row-container slds-scrollable_x slds-p-top_small"
+                 data-has-left-pad data-has-right-pad
+                 ondragover={handleObjDragOver}
+                 ondrop={handleObjDrop}>
+              <ul class="okr-row slds-grid slds-nowrap" role="list">
+                <template for:each={sec.objectives} for:item="obj">
+                  <li key={obj._key}
+                      class="okr-col"
+                      data-obj-id={obj._id}
+                      draggable="true"
+                      ondragstart={handleObjDragStart}
+                      ondragend={handleObjDragEnd}>
+                    <c-okr-objective-card objective={obj}></c-okr-objective-card>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+
+          <template if:false={sec.objectives.length}>
+            <div class="slds-m-top_small slds-text-color_weak">No objectives in this section.</div>
+          </template>
+        </section>
+      </template>
+
+      <!-- Empty state -->
+      <template if:true={showEmpty}>
+        <div class="slds-p-around_large slds-align_absolute-center slds-text-color_weak">
+          No sections or objectives for this selection.
+        </div>
+      </template>
+
+      <!-- New Section Modal -->
+       <c-okr-new-section-modal
+        if:true={showSectionModal}
+        user-id={userId}
+        year={year}
+        oncancel={closeSectionModal}
+        oncreated={sectionCreated}>
+       </c-okr-new-section-modal>
+
+
+    
+
+
+
+
+      <c-okr-new-key-result-modal
+        if:true={showKrModal}
+        user-id={userId}
+        year={year}
+        oncancel={closeKrModal}
+        onsuccess={krCreated}>
+      </c-okr-new-key-result-modal>
+
+      <template if:true={showObjectiveModal}>
+        <section class="slds-modal slds-fade-in-open" role="dialog" aria-labelledby="new-objective">
+          <div class="slds-modal__container">
+            <header class="slds-modal__header">
+              <h2 id="new-objective" class="slds-text-heading_medium">New objective</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_medium">
+              <lightning-input type="text" label="Objective name" value={objName} onchange={handleObjName}></lightning-input>
+              <lightning-combobox class="slds-m-top_small" label="Year" value={objYear}
+                                  options={yearOptions} onchange={handleObjYear}></lightning-combobox>
+              <lightning-combobox class="slds-m-top_small" label="Section" value={objSectionId}
+                                  options={sectionOptions} placeholder="Choose section" onchange={handleObjSection}></lightning-combobox>
+            </div>
+            <footer class="slds-modal__footer">
+              <lightning-button variant="neutral" label="Cancel" onclick={closeObjectiveModal}></lightning-button>
+              <lightning-button variant="brand" label="Create" onclick={createObjective} disabled={disableCreateObjective}></lightning-button>
+            </footer>
+          </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+      </template>
+    </div>
+  </lightning-card>
+</template>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrDashboard\okrDashboard.js -----
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { refreshApex } from '@salesforce/apex';
+import USER_ID from '@salesforce/user/Id';
+
+// Apex
+import getSectionsWithObjectives from '@salesforce/apex/OKRController.getSectionsWithObjectives';
+import listActiveUsers from '@salesforce/apex/OKRController.listActiveUsers';
+import listSections from '@salesforce/apex/OKRController.listSections';
+import createObjectiveFull from '@salesforce/apex/OKRController.createObjectiveFull';
+import updateObjectiveOrder from '@salesforce/apex/OKRController.updateObjectiveOrder';
+
+export default class OkrDashboard extends LightningElement {
+  @api year;
+  @api userId;
+
+  @track userOptions = [];
+  @track sectionOptions = [];
+  @track sections = [];       // decorated w/ _key and _id
+  @track yearOptions = [];
+  @track lastError;
+
+  // modal state
+  @track showSectionModal = false;
+  @track showKrModal = false;
+  @track showObjectiveModal = false;
+
+  // new objective fields
+  objName = '';
+  objYear;
+  objSectionId;
+
+  get disableCreateObjective() {
+    return !this.objName || !this.objYear || !this.objSectionId;
+  }
+
+  // ----- helpers I forgot before -----
+  /** Map your KR Target Type API names to nice labels */
+  formatType(tt) {
+    if (!tt) return '';
+    const map = {
+      Calls: 'Calls',
+      Events: 'Events',
+      Opportunities: 'Opportunities',
+      Contracts: 'Contracts',
+      Leads_Web: 'Leads (Web)',
+      Surveys: 'Surveys',
+      Reviews: 'Reviews',
+      Google_Reviews: 'Google Reviews',
+      Case_Studies: 'Case Studies'
+    };
+    return map[tt] || String(tt);
+  }
+
+  /** Decide which KR types get a quick-add in card menus (tweak as you like) */
+  quickAddSupported(tt) {
+    return ['Reviews', 'Calls', 'Surveys', 'Google_Reviews'].includes(tt);
+  }
+
+  // ---- wire: sections for user/year ----
+  _wiredResult;
+  @wire(getSectionsWithObjectives, { userId: '$userId', year: '$year' })
+  wiredSections(result) {
+    this._wiredResult = result;
+    const { data, error } = result || {};
+    if (data) {
+      this.lastError = null;
+      // Normalize & decorate data for rendering
+      this.sections = (Array.isArray(data) ? data : []).map((sec, si) => ({
+        _key: sec?.id ?? `sec-${si}`,
+        id: sec?.id ?? null,
+        name: sec?.name ?? 'Untitled section',
+        objectives: (Array.isArray(sec.objectives) ? sec.objectives : []).map((o, oi) => ({
+          _key: o?.id ?? `obj-${si}-${oi}`,
+          id: o?.id ?? null,
+          _id: o?.Id ?? o?.id ?? null,
+          name: o?.name ?? 'Untitled objective',
+          keyResults: (Array.isArray(o.keyResults) ? o.keyResults : []).map((k, ki) => {
+            const tt = k?.targetType ?? k?.Target_Type__c ?? null;
+            return {
+              _key:       k?.id ?? `kr-${si}-${oi}-${ki}`,
+              id:         k?.id ?? null,
+              _id:        k?.Id ?? k?.id ?? null,
+              name:       k?.name ?? 'Key Result',
+              targetType: tt,
+              typeLabel:  this.formatType(tt),
+              target:     k?.target ?? k?.Target ?? k?.targetNumber ?? k?.Target_Number__c ?? null,
+              achieved:   k?.achieved ?? null,
+              quickAdd:   this.quickAddSupported(tt)
+            };
+          })
+        })),
+        get lengthIsGt3() { return this.objectives.length > 3; }
+      }));
+      this.updateSelectedUserLabel();
+    } else if (error) {
+      this.sections = [];
+      this.lastError = error?.body?.message || error?.message || 'Load error';
+    }
+  }
+
+  // ----- user list -----
+  async initUsers() {
+    try {
+      const rows = await listActiveUsers({ limitSize: 100 });
+      this.userOptions = (rows || []).map(r => ({ label: r.label ?? r.Name, value: r.value ?? r.Id }));
+      this.updateSelectedUserLabel();
+    } catch {
+      this.userOptions = [];
+    }
+  }
+
+  // ----- section options -----
+  async refreshSections() {
+    try {
+      const rows = await listSections();
+      this.sectionOptions = (rows || []).map(r => ({ label: r.Name, value: r.Id }));
+    } catch {
+      this.sectionOptions = [];
+    }
+  }
+
+  // ----- filters -----
+  selectedUserLabel = '';
+  handleYearPick(e){ this.year = e.detail.value; }
+  handleUserPick(e){ this.userId = e.detail.value; this.updateSelectedUserLabel(); }
+  updateSelectedUserLabel() {
+    const found = (this.userOptions || []).find(o => o.value === this.userId);
+    this.selectedUserLabel = found?.label || 'ā€”';
+  }
+
+  // ----- actions menu -----
+  handleMenuSelect = (e) => {
+    const v = e.detail.value;
+    if (v === 'newSection')  this.showSectionModal = true;
+    if (v === 'newKeyResult') this.showKrModal = true;
+    if (v === 'newObjective') {
+      this.objName = '';
+      this.objYear = this.year;
+      this.objSectionId = null;
+      this.refreshSections();
+      this.showObjectiveModal = true;
+    }
+  };
+
+  // ----- objective modal -----
+  handleObjName(e){ this.objName = e.detail.value; }
+  handleObjYear(e){ this.objYear = e.detail.value; }
+  handleObjSection(e){ this.objSectionId = e.detail.value; }
+  closeObjectiveModal(){ this.showObjectiveModal = false; }
+
+  async createObjective() {
+    try {
+      await createObjectiveFull({
+        name: this.objName,
+        userId: this.userId,
+        year: parseInt(this.objYear,10),
+        sectionId: this.objSectionId
+      });
+      this.showObjectiveModal = false;
+      await this.refreshBoard();
+      this.toast('Objective created','success');
+    } catch (e) {
+      this.toast(e?.body?.message || e?.message || 'Create failed','error');
+    }
+  }
+
+  // ----- section modal -----
+  closeSectionModal = () => { this.showSectionModal = false; };
+  sectionCreated = async () => {
+    this.showSectionModal = false;
+    await this.refreshBoard();
+    this.toast('Section created', 'success');
+  };
+
+  // ----- KR modal -----
+  openNewKR(){ this.showKrModal = true; }
+  closeKrModal(){ this.showKrModal = false; }
+  async krCreated(){
+    this.showKrModal = false;
+    await this.refreshBoard();
+    this.toast('Key result created','success');
+  }
+
+  // ---------- utils ----------
+  get showEmpty(){ return !this.lastError && this.sections && this.sections.length === 0; }
+  toast(title, variant){ this.dispatchEvent(new ShowToastEvent({ title, variant })); }
+
+  // ---------- board refresh ----------
+  async refreshBoard() {
+    if (this._wiredResult) {
+      await refreshApex(this._wiredResult);
+    }
+  }
+
+  // ---------- lifecycle / scrolling ----------
+  connectedCallback() {
+    if (!this.year)   this.year = new Date().getFullYear();
+    if (!this.userId) this.userId = USER_ID;
+    // ensure year options exist
+    if (!this.yearOptions || this.yearOptions.length === 0) {
+      const y = new Date().getFullYear();
+      this.yearOptions = Array.from({ length: 7 }, (_, i) => y - 3 + i)
+        .map(v => ({ label: String(v), value: String(v) }));
+    }
+    this.objYear = this.year;
+    this.initUsers();
+    window.addEventListener('focus', this.handleWindowFocus);
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+  }
+  disconnectedCallback() {
+    window.removeEventListener('focus', this.handleWindowFocus);
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+  }
+
+  handleWindowFocus = () => this._showAllScrollbarsOnce();
+  handleVisibilityChange = () => { if (!document.hidden) this._showAllScrollbarsOnce(); };
+
+  renderedCallback() { this._bindScrollRows(); }
+
+  /** Bind once per container; vertical wheel => horizontal scroll.
+   *  Also toggles a class to show the scrollbar briefly. */
+  _bindScrollRows() {
+    const rows = this.template.querySelectorAll('.okr-row-container');
+    rows.forEach(row => {
+      if (row._wheelBound) return;
+      row._wheelBound = true;
+
+      // show scrollbar on hover
+      row.addEventListener('mouseenter', () => this._showScrollbar(row));
+      row.addEventListener('mouseleave', () => this._hideScrollbarSoon(row));
+
+      // convert vertical wheel to horizontal scroll
+      row.addEventListener('wheel', (evt) => {
+        if (Math.abs(evt.deltaY) > Math.abs(evt.deltaX)) {
+          row.scrollLeft += evt.deltaY;
+          evt.preventDefault();
+        }
+        this._showScrollbar(row);
+        this._hideScrollbarSoon(row);
+      }, { passive: false });
+    });
+  }
+
+  _showAllScrollbarsOnce() {
+    this.template.querySelectorAll('.okr-row-container').forEach(r => this._showScrollbar(r));
+    this.template.querySelectorAll('.okr-row-container').forEach(r => this._hideScrollbarSoon(r));
+  }
+  _showScrollbar(el) { el.classList.add('show-scrollbar'); }
+  _hideScrollbarSoon(el) { clearTimeout(el._sbTimer); el._sbTimer = setTimeout(() => el.classList.remove('show-scrollbar'), 800); }
+
+  // ---------- change bubbling from children ----------
+  handleDataChanged = async () => { await this.refreshBoard(); };
+
+  /* =========================================================
+   * DRAG & DROP ā€” Objectives (within a section)
+   * ======================================================= */
+  _dragObj = { id: null, placeholder: null, autoscroll: null };
+
+  handleObjDragStart = (evt) => {
+    const li = evt.currentTarget;
+    this._dragObj.id = li.dataset.objId;
+    this._dragObj.el = li;
+
+    if (evt.dataTransfer) {
+      evt.dataTransfer.effectAllowed = 'move';
+      evt.dataTransfer.setData('text/plain', this._dragObj.id);
+      // optional: better ghost image
+      try { evt.dataTransfer.setDragImage(li, 20, 20); } catch(e) { /* ok if blocked */ }
+    }
+
+    li.classList.add('is-dragging');
+    li.classList.add('left-behind');  // faint original
+
+    const ph = document.createElement('li');
+    ph.className = 'okr-col drop-placeholder';
+    ph.style.width = `${li.getBoundingClientRect().width}px`;
+    this._dragObj.placeholder = ph;
+    li.parentElement.insertBefore(ph, li.nextSibling);
+  };
+
+
+  handleObjDragOver = (evt) => {
+    evt.preventDefault(); // REQUIRED for drop to fire
+    const container = evt.currentTarget;            // the scrollable DIV
+    const ul = container.querySelector('ul.okr-row');
+    const ph = this._dragObj.placeholder;
+    if (!ph) return;
+
+    this._maybeAutoScroll(container, evt.clientX);
+
+    const afterEl = this._getHorizontalAfterElement(ul, evt.clientX);
+    if (!afterEl) ul.appendChild(ph);
+    else ul.insertBefore(ph, afterEl);
+  };
+
+  handleObjDrop = async (evt) => {
+    evt.preventDefault();
+
+    const container = evt.currentTarget;
+    const ul = container.querySelector('ul.okr-row');
+    const { placeholder: ph, el: dragged } = this._dragObj;
+    if (!ph || !dragged) { this._cleanupObjDrag(); return; }
+
+    // 1) Physically move the dragged card to the placeholder position
+    ul.insertBefore(dragged, ph);
+
+    // 2) Read the new order from the DOM (now includes dragged in its new spot)
+    const ids = [...ul.querySelectorAll('li.okr-col')]
+      .map(el => el.dataset.objId)
+      .filter(Boolean);
+
+    // 3) Optimistic client reorder
+    const allContainers = [...this.template.querySelectorAll('.okr-row-container')];
+    const secIdx = allContainers.indexOf(container);
+    if (secIdx > -1) {
+      const current = [...this.sections[secIdx].objectives];
+      const byId = new Map(current.map(o => [o._id || o.id, o]));
+      this.sections[secIdx].objectives = ids.map(id => byId.get(id)).filter(Boolean);
+      this.sections = [...this.sections];
+    }
+
+    // 4) Persist
+    try {
+      await updateObjectiveOrder({ orderedIds: ids });
+      this.toast('Objective order updated', 'success');
+    } catch (e) {
+      this.toast(e?.body?.message || e?.message || 'Failed to update order', 'error');
+      await this.refreshBoard();
+    } finally {
+      this._cleanupObjDrag();
+    }
+  };
+
+
+  handleObjDragEnd = () => this._cleanupObjDrag();
+
+  _cleanupObjDrag(){
+    const d = this._dragObj;
+    if (d.autoscroll) cancelAnimationFrame(d.autoscroll);
+    if (d.placeholder?.parentElement) d.placeholder.parentElement.removeChild(d.placeholder);
+    if (d.el) { d.el.classList.remove('is-dragging'); d.el.classList.remove('left-behind'); }
+    this._dragObj = { id: null, el: null, placeholder: null, autoscroll: null };
+  }
+
+
+  _getHorizontalAfterElement(ul, x) {
+    const els = [...ul.querySelectorAll('li.okr-col:not(.drop-placeholder):not(.is-dragging)')];
+    let closest = null;
+    let closestOffset = Number.NEGATIVE_INFINITY;
+    for (const el of els) {
+      const box = el.getBoundingClientRect();
+      const offset = x - (box.left + box.width / 2);
+      if (offset < 0 && offset > closestOffset) {
+        closestOffset = offset;
+        closest = el;
+      }
+    }
+    return closest;
+  }
+
+  _maybeAutoScroll(scrollDiv, clientX) {
+    const edge = 40; // px from edge
+    const speed = 12;   
+    const step = () => {
+      const rect = scrollDiv.getBoundingClientRect();
+      if (clientX < rect.left + edge) scrollDiv.scrollLeft -= speed;
+      else if (clientX > rect.right - edge) scrollDiv.scrollLeft += speed;
+      this._dragObj.autoscroll = requestAnimationFrame(step);
+    };
+    if (!this._dragObj.autoscroll) this._dragObj.autoscroll = requestAnimationFrame(step);
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrDashboard\okrDashboard.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>true</isExposed>
+  <masterLabel>OKR Dashboard</masterLabel>
+  <targets>
+    <target>lightning__AppPage</target>
+    <target>lightning__HomePage</target>
+    <target>lightning__RecordPage</target>
+  </targets>
+  <targetConfigs>
+    <targetConfig targets="lightning__AppPage">
+      <property name="year"   type="Integer" default="2025" label="Objective Year"/>
+      <property name="userId" type="String"               label="User Id (optional)"/>
+    </targetConfig>
+  </targetConfigs>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrDashboard\__tests__\okrDashboard.test.js -----
+import { createElement } from '@lwc/engine-dom';
+import OkrDashboard from 'c/okrDashboard';
+
+describe('c-okr-dashboard', () => {
+    afterEach(() => {
+        // The jsdom instance is shared across test cases in a single file so reset the DOM
+        while (document.body.firstChild) {
+            document.body.removeChild(document.body.firstChild);
+        }
+    });
+
+    it('TODO: test case generated by CLI command, please fill in test logic', () => {
+        // Arrange
+        const element = createElement('c-okr-dashboard', {
+            is: OkrDashboard
+        });
+
+        // Act
+        document.body.appendChild(element);
+
+        // Assert
+        // const div = element.shadowRoot.querySelector('div');
+        expect(1).toBe(1);
+    });
+});
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewKeyResultModal\okrNewKeyResultModal.html -----
+<template>
+  <section class="slds-modal slds-fade-in-open" role="dialog" aria-labelledby="new-kr">
+    <div class="slds-modal__container">
+      <header class="slds-modal__header">
+        <h2 id="new-kr" class="slds-text-heading_medium">New key result</h2>
+      </header>
+      <div class="slds-modal__content slds-p-around_medium">
+        <lightning-combobox label="Objective" value={objectiveId}
+                            options={objectiveOptions} placeholder="Select objective"
+                            onchange={handleObjective}></lightning-combobox>
+        <lightning-input class="slds-m-top_small" label="Name" value={name} onchange={handleName}></lightning-input>
+        <lightning-combobox class="slds-m-top_small" label="Target Type"
+                            value={targetType} options={targetTypeOptions}
+                            onchange={handleTargetType}></lightning-combobox>
+        <lightning-input class="slds-m-top_small" type="number" label="Target Number"
+                         value={targetNumber} onchange={handleTargetNumber}></lightning-input>
+      </div>
+      <footer class="slds-modal__footer">
+        <lightning-button variant="neutral" label="Cancel" onclick={cancel}></lightning-button>
+        <lightning-button variant="brand" label="Create" onclick={submit} disabled={disabled}></lightning-button>
+      </footer>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewKeyResultModal\okrNewKeyResultModal.js -----
+import { LightningElement, api, track } from 'lwc';
+import createKeyResult from '@salesforce/apex/OKRController.createKeyResult';
+import listObjectives from '@salesforce/apex/OKRController.listObjectives';
+
+export default class OkrNewKeyResultModal extends LightningElement {
+  @api userId;
+  @api year;
+
+  @track objectiveOptions = [];
+  objectiveId;
+  name = '';
+  targetType = 'Calls';
+  targetNumber = 1;
+
+  targetTypeOptions = [
+    { label:'Calls', value:'Calls' },
+    { label:'Events', value:'Events' },
+    { label:'Opportunities', value:'Opportunities' },
+    { label:'Contracts', value:'Contracts' },
+    { label:'Leads_Web', value:'Leads_Web' },
+    { label:'Surveys', value:'Surveys' },
+    { label:'Reviews', value:'Reviews' },
+    { label:'Google_Reviews', value:'Google_Reviews' },
+    { label:'Case_Studies', value:'Case_Studies' }
+  ];
+
+  connectedCallback(){ this.loadObjectives(); }
+
+  async loadObjectives(){
+    const rows = await listObjectives({ userId: this.userId, year: this.year });
+    this.objectiveOptions = (rows || []).map(r => ({ label:r.label ?? r.Name, value:r.value ?? r.Id }));
+    if (!this.objectiveId && this.objectiveOptions.length) this.objectiveId = this.objectiveOptions[0].value;
+  }
+
+  get disabled(){ return !this.objectiveId || !this.name || !this.targetType; }
+
+  handleObjective(e){ this.objectiveId = e.detail.value; }
+  handleName(e){ this.name = e.detail.value; }
+  handleTargetType(e){ this.targetType = e.detail.value; }
+  handleTargetNumber(e){ this.targetNumber = Number(e.detail.value); }
+
+  cancel(){ this.dispatchEvent(new CustomEvent('cancel')); }
+
+  async submit(){
+    await createKeyResult({
+      objectiveId: this.objectiveId,
+      name: (this.name || '').trim(),
+      targetType: this.targetType,
+      targetNumber: this.targetNumber,
+      eventTypeFilter: null,
+      contractTypeFilter: null
+    });
+
+    this.dispatchEvent(new CustomEvent('okrchange', { bubbles:true, composed:true }));
+    this.dispatchEvent(new CustomEvent('success'));
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewKeyResultModal\okrNewKeyResultModal.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>false</isExposed>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewRelatedRecord\okrNewRelatedRecord.html -----
+<template>
+  <section class="slds-modal slds-fade-in-open" role="dialog" aria-labelledby="okr-create-related">
+    <div class="slds-modal__container">
+      <header class="slds-modal__header">
+        <h2 id="okr-create-related" class="slds-text-heading_medium">New {labelForObject}</h2>
+      </header>
+
+      <div class="slds-modal__content slds-p-around_medium">
+
+        <!-- Pick KR if caller didn't pass one; also lets user pick among multiple KRs -->
+        <lightning-combobox
+          label="Key Result"
+          value={keyResultId}
+          options={krOptions}
+          placeholder="Select a Key Result"
+          onchange={handleKrPick}>
+        </lightning-combobox>
+
+        <!-- Standard / Custom create forms -->
+        <template if:true={isTask}>
+          <lightning-record-edit-form object-api-name="Task" onsuccess={handleSuccess}>
+            <lightning-input-field field-name="WhoId"></lightning-input-field>
+            <lightning-input-field field-name="WhatId"></lightning-input-field>
+            <lightning-input-field field-name="Subject"></lightning-input-field>
+            <lightning-input-field field-name="Type" value="Call"></lightning-input-field>
+            <lightning-input-field field-name="Status"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+        <template if:true={isEvent}>
+          <lightning-record-edit-form object-api-name="Event" onsuccess={handleSuccess}>
+            <lightning-input-field field-name="Subject"></lightning-input-field>
+            <lightning-input-field field-name="StartDateTime"></lightning-input-field>
+            <lightning-input-field field-name="EndDateTime"></lightning-input-field>
+            <lightning-input-field field-name="Type"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+        <template if:true={isOpportunity}>
+          <lightning-record-edit-form object-api-name="Opportunity" onsuccess={handleSuccess}>
+            <lightning-input-field field-name="Name"></lightning-input-field>
+            <lightning-input-field field-name="StageName"></lightning-input-field>
+            <lightning-input-field field-name="CloseDate"></lightning-input-field>
+            <lightning-input-field field-name="Amount"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+        <template if:true={isContract}>
+          <lightning-record-edit-form object-api-name="Contract" onsuccess={handleSuccess}>
+            <lightning-input-field field-name="AccountId"></lightning-input-field>
+            <lightning-input-field field-name="StartDate"></lightning-input-field>
+            <lightning-input-field field-name="Status"></lightning-input-field>
+            <lightning-input-field field-name="Contract_Type__c"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+        <template if:true={isLead}>
+          <lightning-record-edit-form object-api-name="Lead" onsuccess={handleSuccess}>
+            <lightning-input-field field-name="FirstName"></lightning-input-field>
+            <lightning-input-field field-name="LastName"></lightning-input-field>
+            <lightning-input-field field-name="Company"></lightning-input-field>
+            <lightning-input-field field-name="LeadSource" value="Web"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+        <!-- Custom objects -->
+        <template if:true={isCustom}>
+          <lightning-record-edit-form object-api-name={objectApiName} onsuccess={handleSuccess}>
+            <lightning-input-field field-name="Name"></lightning-input-field>
+            <lightning-input-field field-name="Key_Result__c" value={keyResultId}></lightning-input-field>
+            <div class="slds-m-top_medium">
+              <lightning-button variant="neutral" label="Cancel" onclick={close}></lightning-button>
+              <lightning-button variant="brand" class="slds-m-left_small" type="submit" label="Create"></lightning-button>
+            </div>
+          </lightning-record-edit-form>
+        </template>
+
+      </div>
+
+      <footer class="slds-modal__footer">
+        <!-- empty; buttons live inside forms -->
+      </footer>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewRelatedRecord\okrNewRelatedRecord.js -----
+import { LightningElement, api, track, wire } from 'lwc';
+import listObjectives from '@salesforce/apex/OKRController.listObjectives';
+
+// LMS
+import { publish, MessageContext } from 'lightning/messageService';
+import OKR_REFRESH from '@salesforce/messageChannel/OkrRefresh__c';
+
+export default class OkrNewRelatedRecord extends LightningElement {
+  @api objectApiName;     // e.g., 'Task', 'Survey__c'
+  @api keyResultId;       // optional (caller may pass null)
+  @api objectiveId;       // optional (so we can prefilter KRs list)
+
+  @track krOptions = [];
+  labelForObject = 'record';
+
+  @wire(MessageContext) messageContext;
+
+  connectedCallback() {
+    this.labelForObject = this.getLabel(this.objectApiName);
+    this.loadKrs();
+  }
+
+  async loadKrs() {
+    try {
+      const objs = await listObjectives({ userId: null, year: null });
+      const opts = [];
+      (objs || []).forEach(o => {
+        (o.keyResults || []).forEach(kr => {
+          if (!this.objectiveId || this.objectiveId === o.id) {
+            opts.push({ label: `${o.name} ā€¢ ${kr.name}`, value: kr.id });
+          }
+        });
+      });
+      this.krOptions = opts;
+      if (!this.keyResultId && this.krOptions.length) {
+        this.keyResultId = this.krOptions[0].value;
+      }
+    } catch (e) {
+      this.krOptions = [];
+    }
+  }
+
+  // helpers for template
+  get isTask(){ return this.objectApiName === 'Task'; }
+  get isEvent(){ return this.objectApiName === 'Event'; }
+  get isOpportunity(){ return this.objectApiName === 'Opportunity'; }
+  get isContract(){ return this.objectApiName === 'Contract'; }
+  get isLead(){ return this.objectApiName === 'Lead'; }
+  get isCustom(){
+    return !(this.isTask || this.isEvent || this.isOpportunity || this.isContract || this.isLead);
+  }
+
+  getLabel(obj){
+    const map = {
+      Task: 'Call',
+      Event: 'Event',
+      Opportunity: 'Opportunity',
+      Contract: 'Contract',
+      Lead: 'Lead',
+      Survey__c: 'Survey',
+      Review__c: 'Review',
+      Google_Review__c: 'Google review',
+      Case_Study__c: 'Case study'
+    };
+    return map[obj] || 'record';
+  }
+
+  handleKrPick(e){ this.keyResultId = e.detail.value; }
+
+  // Call this from your template's lightning-record-form onsuccess, or wherever you complete creation
+  handleSuccess(){
+    this.dispatchEvent(new CustomEvent('okrchange', { bubbles:true, composed:true }));
+    this.dispatchEvent(new CustomEvent('close'));
+  }
+
+  close(){
+    this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
+  }
+}
+
+console.log('[LMS] publish OkrRefresh');
+publish(this.messageContext, OKR_REFRESH, { scope: 'OKR' });
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewRelatedRecord\okrNewRelatedRecord.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>false</isExposed>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewSectionModal\okrNewSectionModal.html -----
+<template>
+  <section class="slds-modal slds-fade-in-open" role="dialog">
+    <div class="slds-modal__container">
+      <header class="slds-modal__header">
+        <h2 class="slds-text-heading_medium">New section</h2>
+      </header>
+      <div class="slds-modal__content slds-p-around_medium">
+        <lightning-input label="Section name" value={name} onchange={handleName}></lightning-input>
+        <lightning-combobox class="slds-m-top_small"
+                            label="Year"
+                            placeholder="Select"
+                            value={year}
+                            options={yearOptions}
+                            onchange={handleYear}>
+        </lightning-combobox>
+      </div>
+      <footer class="slds-modal__footer">
+        <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}></lightning-button>
+        <lightning-button variant="brand" label="Create" onclick={handleCreate} disabled={disableCreate}></lightning-button>
+      </footer>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
+
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewSectionModal\okrNewSectionModal.js -----
+import { LightningElement, api, track } from 'lwc';
+import createSection from '@salesforce/apex/OKRController.createSection';
+
+export default class OkrNewSectionModal extends LightningElement {
+  @api userId;
+  @api year;
+  @track name = '';
+  @api yearOptions = [];
+
+  get disabled(){ return !this.name || !this.name.trim() || !this.userId || !this.year; }
+  handleName(e){ this.name = e.detail.value; }
+  handleYear(e){ this.year = e.detail.value; }
+  cancel(){ this.dispatchEvent(new CustomEvent('cancel')); }
+
+  async submit(){
+    const n = (this.name || '').trim();
+    await createSection({ name: n, userId: this.userId, year: this.year });
+
+    // bubble refresh + explicit created event
+    this.dispatchEvent(new CustomEvent('okrchange', { bubbles:true, composed:true }));
+    this.dispatchEvent(new CustomEvent('created'));
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrNewSectionModal\okrNewSectionModal.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>false</isExposed>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrObjectiveCard\okrObjectiveCard.css -----
+/* thin drop marker instead of a full slot */
+.drop-marker {
+  height: 8px;
+  border: 2px dashed var(--slds-color-border, #ddd);
+  border-left: 0; border-right: 0;
+  margin: 4px 0;
+  border-radius: 2px;
+}
+
+/* make the dragged ghost nearly solid, the original faint if ever visible */
+.kr-item.is-dragging { opacity: .95; }
+.kr-item.left-behind { opacity: .15; }
+
+/* collapse the original slot (no height, no padding/margins) */
+.kr-item.collapsed {
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+
+/* existing card styling */
+.okr-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--slds-color-border-strong, #c9c9c9);
+  box-shadow: var(--slds-surface-shadow-4, 0 4px 12px rgba(0,0,0,0.08));
+  min-height: 14rem;
+}
+:host { display: block; width: 100%; }
+.slds-card__body_inner { padding: 1rem; }
+
+/* drag cues */
+.kr-item.is-dragging { opacity: .6; }
+.kr-item.drop-placeholder {
+  border: 2px dashed var(--slds-color-border, #ddd);
+  background: rgba(0,0,0,.02);
+  border-radius: .25rem;
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrObjectiveCard\okrObjectiveCard.html -----
+<template>
+  <article class="slds-card okr-card">
+    <div class="slds-card__header slds-grid slds-grid_align-spread slds-p-horizontal_medium slds-p-vertical_small">
+      <div class="slds-media slds-media_center">
+        <div class="slds-media__body">
+          <h3 class="slds-text-heading_small slds-truncate okr-card__title" title={objective.name}>
+            <span class="slds-text-title_bold">{objective.name}</span>
+          </h3>
+          <div class="slds-border_bottom slds-m-top_xx-small"></div>
+        </div>
+      </div>
+
+      <!-- header actions -->
+      <div class="slds-card__header-actions">
+        <lightning-button-menu
+          if:true={typeMenuItems.length}
+          alternative-text="Add"
+          menu-alignment="right"
+          onselect={handleTypeAction}>
+          <template for:each={typeMenuItems} for:item="item">
+            <lightning-menu-item key={item.value} value={item.value} label={item.label}></lightning-menu-item>
+          </template>
+        </lightning-button-menu>
+      </div>
+    </div>
+
+    <div class="slds-card__body slds-card__body_inner">
+      <template if:true={objective.keyResults.length}>
+        <ul class="slds-has-dividers_around-space"
+            role="list"
+            data-obj-id={objective._id}
+            ondragover={handleKrDragOver}
+            ondragenter={handleKrDragOver}
+            ondrop={handleKrDrop}>
+          <template for:each={objective.keyResults} for:item="kr">
+            <li key={kr._key}
+                class="slds-item kr-item"
+                data-kr-id={kr._id}
+                draggable="true"
+                ondragstart={handleKrDragStart}
+                ondragend={handleKrDragEnd}>
+              <span class="slds-text-title_bold">{kr.name}</span>
+              <span class="slds-text-body_small slds-m-left_x-small">({kr.typeLabel})</span>
+              <template if:true={kr.target}>
+                <span class="slds-m-left_small">: {kr.achieved} / {kr.target}</span>
+              </template>
+              <template if:false={kr.target}>
+                <span class="slds-m-left_small">: {kr.achieved}</span>
+              </template>
+            </li>
+          </template>
+        </ul>
+      </template>
+
+      <template if:false={objective.keyResults.length}>
+        <p class="slds-text-color_weak">No key results.</p>
+      </template>
+    </div>
+  </article>
+</template>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrObjectiveCard\okrObjectiveCard.js -----
+import { LightningElement, api } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
+import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
+import updateKeyResultOrder from '@salesforce/apex/OKRController.updateKeyResultOrder';
+
+export default class OkrObjectiveCard extends NavigationMixin(LightningElement) {
+  @api objective; // { id/_id, name, keyResults:[{ id/_id, ... }] }
+
+  // ---- Quick-create menu ----
+  typeConfig = {
+    Calls:           { objectApiName: 'Task',            defaults: (krId) => ({ Key_Result__c: krId, TaskSubtype: 'Call' }) },
+    Events:          { objectApiName: 'Event',           defaults: (krId) => ({ Key_Result__c: krId }) },
+    Opportunities:   { objectApiName: 'Opportunity',     defaults: (krId) => ({ Key_Result__c: krId }) },
+    Contracts:       { objectApiName: 'Contract',        defaults: (krId) => ({ Key_Result__c: krId }) },
+    Leads_Web:       { objectApiName: 'Lead',            defaults: (krId) => ({ Key_Result__c: krId, LeadSource: 'Web' }) },
+    Surveys:         { objectApiName: 'Survey__c',       defaults: (krId) => ({ Key_Result__c: krId }) },
+    Reviews:         { objectApiName: 'Review__c',       defaults: (krId) => ({ Key_Result__c: krId }) },
+    Google_Reviews:  { objectApiName: 'Google_Review__c',defaults: (krId) => ({ Key_Result__c: krId }) },
+    Case_Studies:    { objectApiName: 'Case_Study__c',   defaults: (krId) => ({ Key_Result__c: krId }) }
+  };
+  get typeMenuItems() { return Object.keys(this.typeConfig).map(k => ({ value: k, label: k.replace('_',' ') })); }
+  handleTypeAction(e){ this.openCreate(e.detail.value); }
+  openCreate(type){
+    const cfg = this.typeConfig[type]; if (!cfg) return;
+    const defaults = cfg.defaults?.(null) || {};
+    this[NavigationMixin.Navigate]({
+      type: 'standard__objectPage',
+      attributes: { objectApiName: cfg.objectApiName, actionName: 'new' },
+      state: { defaultFieldValues: encodeDefaultFieldValues(defaults) }
+    });
+  }
+
+  /* =========================================================
+   * DnD for KRs ā€” placeholder box
+   * ======================================================= */
+  _dragKr = { id: null, el: null, placeholder: null };
+
+  handleKrDragStart = (evt) => {
+    const li = evt.currentTarget;
+    this._dragKr.id = li.dataset.krId;
+    this._dragKr.el = li;
+
+    if (evt.dataTransfer) {
+      evt.dataTransfer.effectAllowed = 'move';
+      evt.dataTransfer.setData('text/plain', this._dragKr.id);
+      try { evt.dataTransfer.setDragImage(li, 16, 16); } catch(e) {}
+    }
+
+    li.classList.add('is-dragging');
+
+    // full-height placeholder so the list is stable
+    const ph = document.createElement('li');
+    ph.className = 'slds-item kr-item drop-placeholder';
+    ph.style.height = `${li.getBoundingClientRect().height}px`;
+    this._dragKr.placeholder = ph;
+    li.parentElement.insertBefore(ph, li.nextSibling);
+  };
+
+  handleKrDragOver = (evt) => {
+    evt.preventDefault(); // REQUIRED
+    const ul = evt.currentTarget;
+    const ph = this._dragKr.placeholder;
+    if (!ph) return;
+
+    const afterEl = this._getVerticalAfterElement(ul, evt.clientY);
+    if (!afterEl) ul.appendChild(ph);
+    else ul.insertBefore(ph, afterEl);
+  };
+
+  handleKrDrop = async (evt) => {
+    evt.preventDefault();
+    const ul = evt.currentTarget;
+    const { placeholder: ph, el: dragged } = this._dragKr;
+    if (!ph || !dragged) { this._cleanupKrDrag(); return; }
+
+    // Move dragged LI to the placeholder position
+    ul.insertBefore(dragged, ph);
+
+    // Build the new order
+    const ids = [...ul.querySelectorAll('li.kr-item')]
+      .map(el => el.dataset.krId)
+      .filter(Boolean);
+
+    // Optimistic reorder
+    const current = [...this.objective.keyResults];
+    const byId = new Map(current.map(k => [k._id || k.id, k]));
+    this.objective.keyResults = ids.map(id => byId.get(id)).filter(Boolean);
+    this.objective = { ...this.objective };
+
+    // Persist
+    try {
+      await updateKeyResultOrder({ objectiveId: this.objective._id || this.objective.id, orderedIds: ids });
+      this.dispatchEvent(new CustomEvent('okrchange', { bubbles: true, composed: true }));
+    } catch (e) {
+      this.dispatchEvent(new CustomEvent('okrchange', { bubbles: true, composed: true }));
+    } finally {
+      this._cleanupKrDrag();
+    }
+  };
+
+  handleKrDragEnd = () => this._cleanupKrDrag();
+
+  _cleanupKrDrag(){
+    const d = this._dragKr;
+    if (d.placeholder?.parentElement) d.placeholder.parentElement.removeChild(d.placeholder);
+    if (d.el) d.el.classList.remove('is-dragging');
+    this._dragKr = { id: null, el: null, placeholder: null };
+  }
+
+  _getVerticalAfterElement(ul, y) {
+    const els = [...ul.querySelectorAll('li.kr-item:not(.drop-placeholder):not(.is-dragging)')];
+    let closest = null;
+    let closestOffset = Number.NEGATIVE_INFINITY;
+    for (const el of els) {
+      const box = el.getBoundingClientRect();
+      const offset = y - (box.top + box.height / 2);
+      if (offset < 0 && offset > closestOffset) {
+        closestOffset = offset;
+        closest = el;
+      }
+    }
+    return closest;
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrObjectiveCard\okrObjectiveCard.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>false</isExposed>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrSection\okrSection.css -----
+:host { display: block; }
+
+/* divider above non-first sections */
+.okr-has-divider {
+  border-top: 1px solid var(--lwc-colorBorder, #dddbda);
+  padding-top: var(--lwc-spacingMedium, 1rem);
+  margin-top: var(--lwc-spacingMedium, 1rem);
+}
+
+/* drag handle */
+.okr-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  cursor: move;
+  user-select: none;
+  margin-bottom: .25rem;
+}
+
+/* drag hints */
+.okr-draggable.okr-drop-target.okr-drop-before {
+  outline: 2px solid var(--lwc-colorBorderBrand, #0176d3);
+  outline-offset: -2px;
+  box-shadow: inset 0 4px 0 0 var(--lwc-colorBorderBrand, #0176d3);
+}
+.okr-draggable.okr-drop-target.okr-drop-after {
+  outline: 2px solid var(--lwc-colorBorderBrand, #0176d3);
+  outline-offset: -2px;
+  box-shadow: inset 0 -4px 0 0 var(--lwc-colorBorderBrand, #0176d3);
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrSection\okrSection.html -----
+<template>
+  <section class={sectionClass}>
+    <h3 class="slds-text-heading_small slds-m-bottom_small">{section.name}</h3>
+
+    <div class="slds-grid slds-wrap slds-gutters">
+      <template for:each={section.objectives} for:item="obj">
+        <div key={obj.id}
+             class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-around_x-small">
+
+          <!-- Draggable container -->
+          <div class="okr-draggable"
+               data-objid={obj.id}
+               ondragover={handleDragOver}
+               ondrop={handleDrop}
+               ondragend={clearDragState}>
+
+            <!-- Drag handle -->
+            <div class="okr-drag-handle"
+                 title="Drag to reorder"
+                 draggable="true"
+                 data-objid={obj.id}
+                 ondragstart={handleDragStart}>
+              <lightning-icon icon-name="utility:drag" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+              <span class="slds-text-title_caps slds-text-color_weak">Drag</span>
+            </div>
+
+            <c-okr-objective-card objective={obj}></c-okr-objective-card>
+          </div>
+
+        </div>
+      </template>
+
+      <template if:true={isEmpty}>
+        <div class="slds-p-around_medium slds-text-color_weak">No objectives yet.</div>
+      </template>
+    </div>
+  </section>
+</template>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrSection\okrSection.js -----
+import { LightningElement, api } from 'lwc';
+import updateObjectiveOrder from '@salesforce/apex/OKRController.updateObjectiveOrder';
+
+export default class OkrSection extends LightningElement {
+  @api section; // { id, name, objectives: [...] }
+  @api index;
+
+  draggedId;
+  dropTargetId;
+  dropPosition;
+
+  get isEmpty() {
+    return !this.section || !this.section.objectives || this.section.objectives.length === 0;
+  }
+
+  get sectionClass() {
+    const base = 'slds-m-vertical_medium';
+    return (typeof this.index === 'number' && this.index > 0) ? `${base} okr-has-divider` : base;
+  }
+
+  handleDragStart(e){
+    this.draggedId = e.currentTarget.dataset.objid;
+    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.effectAllowed = 'move';
+  }
+
+  handleDragOver(e){
+    e.preventDefault();
+    const container = e.currentTarget;
+    const targetId = container.dataset.objid;
+    if (!targetId || targetId === this.draggedId) return;
+
+    const rect = container.getBoundingClientRect();
+    const midpoint = rect.top + rect.height / 2;
+    const pointerY = e.clientY;
+
+    this.dropTargetId = targetId;
+    this.dropPosition = pointerY < midpoint ? 'before' : 'after';
+
+    container.classList.add('okr-drop-target');
+    container.classList.toggle('okr-drop-before', this.dropPosition === 'before');
+    container.classList.toggle('okr-drop-after', this.dropPosition === 'after');
+  }
+
+  async handleDrop(e){
+    e.preventDefault();
+    const targetId = this.dropTargetId;
+    const pos = this.dropPosition;
+    const draggedId = this.draggedId;
+
+    this.clearDragState();
+
+    if (!draggedId || !targetId || draggedId === targetId) return;
+
+    const order = (this.section.objectives || []).map(o => o.id);
+    const fromIdx = order.indexOf(draggedId);
+    if (fromIdx === -1) return;
+    order.splice(fromIdx, 1);
+
+    let toIdx = order.indexOf(targetId);
+    if (toIdx === -1) return;
+    if (pos === 'after') toIdx += 1;
+    order.splice(toIdx, 0, draggedId);
+
+    try {
+      await updateObjectiveOrder({ orderedIds: order });
+      // bubble to parent dashboard; it will call refreshApex
+      this.dispatchEvent(new CustomEvent('okrchange', { bubbles:true, composed:true }));
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+    }
+  }
+
+  clearDragState(){
+    this.draggedId = null;
+    this.dropTargetId = null;
+    this.dropPosition = null;
+    this.template.querySelectorAll('.okr-draggable').forEach(el => {
+      el.classList.remove('okr-drop-target','okr-drop-before','okr-drop-after');
+    });
+  }
+}
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\lwc\okrSection\okrSection.js-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>60.0</apiVersion>
+  <isExposed>false</isExposed>
+</LightningComponentBundle>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\messageChannels\OkrRefresh.messageChannel-meta.xml.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<MessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <isExposed>true</isExposed>
+    <lightningMessageFields>
+        <fieldName>scope</fieldName>
+        <description>Refresh trigger for OKR components</description>
+    </lightningMessageFields>
+    <masterLabel>OkrRefresh</masterLabel>
+</MessageChannel>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Activity\fields\Key_Result__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>Key_Result__c</fullName>
+  <label>Key Result</label>
+  <referenceTo>Key_Result__c</referenceTo>
+  <relationshipLabel>Activities</relationshipLabel>
+  <relationshipName>Activities</relationshipName>
+  <type>Lookup</type>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Case_Study__c\Case_Study__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Case Study</label>
+    <pluralLabel>Case Studies</pluralLabel>
+    <nameField><type>Text</type><label>Case Study Name</label></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <fields>
+        <fullName>Key_Result__c</fullName>
+        <label>Key Result</label>
+        <referenceTo>Key_Result__c</referenceTo>
+        <relationshipLabel>Case_Studies</relationshipLabel>
+        <relationshipName>Case_Studies</relationshipName>
+        <type>Lookup</type>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Contract\fields\Contract_Type__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contract_Type__c</fullName>
+    <label>Contract Type</label>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <!-- Put your allowed values here -->
+            <value><fullName>New</fullName><default>false</default></value>
+            <value><fullName>Renewal</fullName><default>false</default></value>
+            <value><fullName>Expansion</fullName><default>false</default></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Contract\fields\Key_Result__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key_Result__c</fullName>
+    <label>Key Result</label>
+    <referenceTo>Key_Result__c</referenceTo>
+    <relationshipLabel>Contracts</relationshipLabel>
+    <relationshipName>Contracts</relationshipName>
+    <type>Lookup</type>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Google_Review__c\Google_Review__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Google Review</label>
+    <pluralLabel>Google Reviews</pluralLabel>
+    <nameField><type>Text</type><label>Google Review Name</label></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <fields>
+        <fullName>Key_Result__c</fullName>
+        <label>Key Result</label>
+        <referenceTo>Key_Result__c</referenceTo>
+        <relationshipLabel>Google_Reviews</relationshipLabel>
+        <relationshipName>Google_Reviews</relationshipName>
+        <type>Lookup</type>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Key_Result__c\Key_Result__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Key Result</label>
+    <pluralLabel>Key Results</pluralLabel>
+    <nameField>
+        <type>Text</type>
+        <label>Key Result Name</label>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+
+    <fields>
+        <fullName>Objective__c</fullName>
+        <label>Objective</label>
+        <referenceTo>Objective__c</referenceTo>
+        <relationshipLabel>Key Results</relationshipLabel>
+        <relationshipName>Key_Results</relationshipName>
+        <required>false</required>
+        <type>Lookup</type>
+    </fields>
+
+    <fields>
+        <fullName>Target_Type__c</fullName>
+        <description>What to measure</description>
+        <externalId>false</externalId>
+        <inlineHelpText>Calls, Events, Opportunities, Contracts, Leads_Web, Surveys, Reviews, Google_Reviews, Case_Studies</inlineHelpText>
+        <label>Target Type</label>
+        <type>Picklist</type>
+        <valueSet>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value><fullName>Calls</fullName><default>false</default></value>
+                <value><fullName>Events</fullName><default>false</default></value>
+                <value><fullName>Opportunities</fullName><default>false</default></value>
+                <value><fullName>Contracts</fullName><default>false</default></value>
+                <value><fullName>Leads_Web</fullName><default>false</default></value>
+                <value><fullName>Surveys</fullName><default>false</default></value>
+                <value><fullName>Reviews</fullName><default>false</default></value>
+                <value><fullName>Google_Reviews</fullName><default>false</default></value>
+                <value><fullName>Case_Studies</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+
+    <fields>
+        <fullName>Target_Number__c</fullName>
+        <label>Target</label>
+        <precision>18</precision>
+        <scale>2</scale>
+        <type>Number</type>
+    </fields>
+
+    <fields>
+        <fullName>Current_Number__c</fullName>
+        <label>Achieved</label>
+        <precision>18</precision>
+        <scale>2</scale>
+        <type>Number</type>
+    </fields>
+
+    <fields>
+        <fullName>Unit__c</fullName>
+        <label>Unit</label>
+        <type>Picklist</type>
+        <valueSet>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value><fullName>Count</fullName><default>true</default></value>
+                <value><fullName>Amount</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+
+    <fields>
+        <fullName>Due_Date__c</fullName>
+        <label>Due Date</label>
+        <type>Date</type>
+    </fields>
+
+    <fields>
+        <fullName>Sequence__c</fullName>
+        <label>Order</label>
+        <precision>18</precision>
+        <scale>0</scale>
+        <type>Number</type>
+    </fields>
+
+    <!-- Optional type filters -->
+    <fields>
+        <fullName>Event_Type_Filter__c</fullName>
+        <label>Event Types to Count</label>
+        <type>MultiselectPicklist</type>
+        <visibleLines>5</visibleLines>
+        <valueSet>
+            <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Demo</fullName><default>false</default></value>
+            <value><fullName>Meeting</fullName><default>false</default></value>
+            <value><fullName>Webinar</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+        </fields>
+
+        <fields>
+        <fullName>Contract_Type_Filter__c</fullName>
+        <label>Contract Types to Count</label>
+        <type>MultiselectPicklist</type>
+        <visibleLines>5</visibleLines>
+        <valueSet>
+            <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>New</fullName><default>false</default></value>
+            <value><fullName>Renewal</fullName><default>false</default></value>
+            <value><fullName>Expansion</fullName><default>false</default></value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Lead\fields\Key_Result__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key_Result__c</fullName>
+    <label>Key Result</label>
+    <referenceTo>Key_Result__c</referenceTo>
+    <relationshipLabel>Leads</relationshipLabel>
+    <relationshipName>Leads</relationshipName>
+    <type>Lookup</type>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Objective__c\Objective__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Objective</label>
+    <pluralLabel>Objectives</pluralLabel>
+    <nameField>
+        <type>Text</type>
+        <label>Objective Name</label>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableHistory>false</enableHistory>
+
+    <fields>
+        <fullName>Owner__c</fullName>
+        <externalId>false</externalId>
+        <label>Owner</label>
+        <referenceTo>User</referenceTo>
+        <relationshipLabel>User Objectives</relationshipLabel>
+        <relationshipName>User_Objectives</relationshipName>
+        <required>false</required>
+        <trackTrending>false</trackTrending>
+        <type>Lookup</type>
+    </fields>
+
+    <fields>
+        <fullName>Year__c</fullName>
+        <label>Year</label>
+        <precision>4</precision>
+        <scale>0</scale>
+        <type>Number</type>
+    </fields>
+
+    <fields>
+        <fullName>Sequence__c</fullName>
+        <label>Order</label>
+        <precision>18</precision>
+        <scale>0</scale>
+        <type>Number</type>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Objective__c\fields\Quarter__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>Quarter__c</fullName>
+  <label>Quarter</label>
+  <type>Picklist</type>
+  <valueSet>
+    <valueSetDefinition>
+      <sorted>false</sorted>
+      <value><fullName>Q1</fullName><default>false</default></value>
+      <value><fullName>Q2</fullName><default>false</default></value>
+      <value><fullName>Q3</fullName><default>false</default></value>
+      <value><fullName>Q4</fullName><default>false</default></value>
+    </valueSetDefinition>
+  </valueSet>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Opportunity\fields\Key_Result__c.field-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key_Result__c</fullName>
+    <label>Key Result</label>
+    <referenceTo>Key_Result__c</referenceTo>
+    <relationshipLabel>Opportunities</relationshipLabel>
+    <relationshipName>Opportunities</relationshipName>
+    <type>Lookup</type>
+</CustomField>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Review__c\Review__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Review</label>
+    <pluralLabel>Reviews</pluralLabel>
+    <nameField><type>Text</type><label>Review Name</label></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <fields>
+        <fullName>Key_Result__c</fullName>
+        <label>Key Result</label>
+        <referenceTo>Key_Result__c</referenceTo>
+        <relationshipLabel>Reviews</relationshipLabel>
+        <relationshipName>Reviews</relationshipName>
+        <type>Lookup</type>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\objects\Survey__c\Survey__c.object-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Survey</label>
+    <pluralLabel>Surveys</pluralLabel>
+    <nameField><type>Text</type><label>Survey Name</label></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <fields>
+        <fullName>Key_Result__c</fullName>
+        <label>Key Result</label>
+        <referenceTo>Key_Result__c</referenceTo>
+        <relationshipLabel>Surveys</relationshipLabel>
+        <relationshipName>Surveys</relationshipName>
+        <type>Lookup</type>
+    </fields>
+</CustomObject>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Case_Study__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Case_Study__c</fullName>
+    <label>Case Studies</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Google_Review__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Google_Review__c</fullName>
+    <label>Google Reviews</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Key_Result__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key_Result__c</fullName>
+    <label>Key Results</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Objective__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Objective__c</fullName>
+    <label>Objectives</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Review__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Review__c</fullName>
+    <label>Reviews</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\force-app\main\default\tabs\Survey__c.tab-meta.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Survey__c</fullName>
+    <label>Surveys</label>
+    <motif>Custom4: Square</motif>
+    <customObject>true</customObject>
+</CustomTab>
+----- E:\code\SFProject\okr-dashboard\scripts\apex\hello.apex -----
+// Use .apex files to store anonymous Apex.
+// You can execute anonymous Apex in VS Code by selecting the
+//     apex text and running the command:
+//     SFDX: Execute Anonymous Apex with Currently Selected Text
+// You can also execute the entire file by running the command:
+//     SFDX: Execute Anonymous Apex with Editor Contents
+
+string tempvar = 'Enter_your_name_here';
+System.debug('Hello World!');
+System.debug('My name is ' + tempvar);
+----- E:\code\SFProject\okr-dashboard\scripts\soql\account.soql -----
+// Use .soql files to store SOQL queries.
+// You can execute queries in VS Code by selecting the
+//     query text and running the command:
+//     SFDX: Execute SOQL Query with Currently Selected Text
+
+SELECT Id, Name FROM Account

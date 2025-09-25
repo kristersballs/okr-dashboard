@@ -1,0 +1,52 @@
+/* Single-line row + spacing BETWEEN cards (replaces slds-gutters) */
+.okr-row {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Fixed square-ish card size, never stretch */
+.okr-col {
+  flex: 0 0 18rem;
+  width: 18rem;
+}
+
+/* Scroll container styling (existing rules retained) */
+.okr-row-container {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scrollbar-gutter: stable both-edges;
+}
+.okr-row-container::-webkit-scrollbar { height: 0; }
+.okr-row-container.show-scrollbar { scrollbar-width: thin; }
+.okr-row-container.show-scrollbar::-webkit-scrollbar { height: 8px; }
+.okr-row-container.show-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,.25);
+  border-radius: 8px;
+}
+
+/* Dragging cues */
+.is-dragging { opacity: .95; }                /* ghost is nearly solid */
+.left-behind  { opacity: .15; }               /* original left in place is very light */
+.drop-placeholder {
+  border: 2px dashed var(--slds-color-border, #ddd);
+  background: rgba(0,0,0,.02);
+  min-height: 12rem;
+  border-radius: .5rem;
+}
+
+
+/* page padding */
+.page-pad { padding: 0 1rem 1rem 1rem; }
+
+/* section titles a bit inset */
+.section-title { margin-left: .25rem; }
+
+/* scroll row has side padding so cards aren’t glued to edges */
+.okr-row-container { padding-left: 1.25rem; padding-right: 1.25rem; }
+
+/* maintain spacing between cards */
+.okr-row { display: flex; gap: 1rem; }
+.okr-col { flex: 0 0 18rem; width: 18rem; }
